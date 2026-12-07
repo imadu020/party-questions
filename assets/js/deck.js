@@ -142,6 +142,20 @@
       if (document.fullscreenElement) { document.exitFullscreen(); }
       else if (box.requestFullscreen) { box.requestFullscreen(); }
     });
+    /* Wave D: TV mode (huge-type fullscreen + auto-advance) and
+       optional session score-keeping, from assets/js/extras.js. */
+    var extrasHandle = null;
+    if (root.PQExtras && box) {
+      extrasHandle = root.PQExtras.attachPlayExtras(box, {
+        onAdvance: function () { if (activePile) draw(activePile); }
+      });
+    }
+    if (extrasHandle) {
+      document.querySelectorAll("[data-draw]").forEach(function (btn) {
+        btn.addEventListener("click", function () { extrasHandle.notifyAdvance(); });
+      });
+      if (passBtn) passBtn.addEventListener("click", function () { extrasHandle.notifyAdvance(); });
+    }
     document.addEventListener("keydown", function (e) {
       if (e.key !== " " && e.key !== "ArrowRight") return;
       if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;

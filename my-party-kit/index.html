@@ -21,6 +21,9 @@
 <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Party Questions Hub","url":"https://party-questions.pages.dev/"}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "My Party Kit \u2014 Party Questions Hub", "url": "https://party-questions.pages.dev/my-party-kit/", "applicationCategory": "GameApplication", "operatingSystem": "Any (browser)", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Party Questions Hub", "item": "https://party-questions.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "My Party Kit", "item": "https://party-questions.pages.dev/my-party-kit/"}]}</script>
@@ -38,9 +41,10 @@
 <section class="hero">
   <p class="kicker">My Party Kit · saved on this device only</p>
   <h1>Build your own <span>mixed deck</span></h1>
-  <p class="lede">Tick any of the 11 decks below and the kit builder mixes their cards into one shuffled deck — up to all 700 cards at once. Save the kit together with your game settings (players, deck choices), then play it here or print it as cut-out cards. Free, no account, and nothing leaves your device: kits live in your browser's own storage, so clearing that storage deletes them.</p>
+  <p class="lede">Tick any of the 11 decks below and the kit builder mixes their cards into one shuffled deck — up to all 700 cards at once. You can also write your own questions into a private custom deck (below) and mix those in too: your words stay on this device only, and every custom question has to pass the same clean check as our own cards before it can be saved. Save the kit together with your game settings (players, deck choices), then play it here or print it as cut-out cards. Free, no account, and nothing leaves your device: kits live in your browser's own storage, so clearing that storage deletes them.</p>
 </section>
 <section class="kit-screen">
+  <p class="eyebrow">Step one</p>
   <h2>1. Build your kit</h2>
   <p>
     <label>Kit name<br><input type="text" class="kit-input" data-kit-name maxlength="60" placeholder="e.g. Saturday family kit"></label>
@@ -49,11 +53,14 @@
     <label>Players<br><input type="number" class="kit-input kit-num" data-kit-players min="1" max="50" value="4"></label>
   </p>
   <div class="kit-deck-list" data-kit-decks></div>
+  <h3>Your custom decks</h3>
+  <div class="kit-deck-list" data-custom-decks></div>
   <p class="kit-count" data-kit-count></p>
   <p><button type="button" class="btn" data-kit-build>Build &amp; save my kit</button></p>
   <p class="small" data-kit-status></p>
 </section>
 <section class="kit-screen" data-kit-playwrap hidden>
+  <p class="eyebrow">Step two</p>
   <h2>2. Play your kit</h2>
   <div class="play-box">
     <div class="play-top">
@@ -75,11 +82,13 @@
 </section>
 <div class="ad-slot" data-slot="kit-after-play"></div>
 <section class="kit-screen">
+  <p class="eyebrow">On this device</p>
   <h2>Your saved kits</h2>
   <p class="small">Saved on this device only — they are stored in this browser, never uploaded, and no account is involved. A kit saved here will not appear on another phone or browser.</p>
   <div data-kit-list></div>
 </section>
 <section class="kit-screen">
+  <p class="eyebrow">How it works</p>
   <h2>How My Party Kit works</h2>
   <div class="steps">
     <div class="step"><strong>Same checked cards</strong>A kit only ever contains cards from the 11 decks on this site — the same cards you can read in full on each deck page.</div>
@@ -97,6 +106,7 @@
 <div class="ad-slot" data-slot="page-bottom"></div>
 </main>
 <section class="sisters">
+  <p class="eyebrow">Keep playing</p>
   <h2>Related sites</h2>
   <div class="sister-grid"><a class="sister-card" style="--sc:#651FFF" href="https://partymint.pages.dev"><span class="sister-mark">P</span><span class="sister-body"><strong>PartyMint</strong><span>Multiplayer party games on phones — play together in the same room</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#FF1744" href="https://playpocket.pages.dev"><span class="sister-mark">P</span><span class="sister-body"><strong>Playpocket</strong><span>200 free browser games for the same crowd</span></span><span class="sister-go">Open →</span></a><a class="sister-card" style="--sc:#00E676" href="https://can-dogs-eat.pages.dev"><span class="sister-mark">D</span><span class="sister-body"><strong>Can Dogs Eat?</strong><span>Which foods are safe for dogs — instant verdicts for pet owners</span></span><span class="sister-go">Open →</span></a></div>
 </section>
@@ -109,6 +119,6 @@
   </div>
 </footer>
 <script src="/assets/js/ads.js" defer></script>
-<script src="/assets/js/kit.js" defer></script>
+<script src="/assets/js/extras.js" defer></script><script src="/assets/js/kit.js" defer></script>
 </body>
 </html>

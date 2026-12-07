@@ -118,17 +118,35 @@
     var bySlug = {};
     decks.forEach(function (d) { bySlug[d.slug] = d; });
 
+    /* Wave D: custom decks (PQExtras, assets/js/extras.js) — the
+       visitor's own questions, saved on this device only and checked
+       with the same cleanliness word list as the built-in cards. They
+       appear as extra tick-boxes and mix into kits like any deck. */
+    var Extras = root.PQExtras || null;
+    var customStore = Extras ? Extras.createCustomStore(localStorage) : null;
+    var customEl = document.querySelector("[data-custom-decks]");
+    function customDeckObjects() {
+      return customStore ? customStore.listDecks().map(Extras.customToDeck) : [];
+    }
+    function allDecks() { return decks.concat(customDeckObjects()); }
+    function sizeOf(slug) {
+      var all = allDecks();
+      for (var i = 0; i < all.length; i++) if (all[i].slug === slug) return deckSize(all[i]);
+      return 0;
+    }
+
     function deckSize(d) {
       return Object.keys(d.piles).reduce(function (n, p) { return n + d.piles[p].length; }, 0);
     }
     function selectedSlugs() {
       var out = [];
-      decksEl.querySelectorAll("input[type=checkbox]:checked").forEach(function (cb) { out.push(cb.value); });
+      document.querySelectorAll("[data-kit-decks] input[type=checkbox]:checked, [data-custom-decks] input[type=checkbox]:checked")
+        .forEach(function (cb) { out.push(cb.value); });
       return out;
     }
     function refreshCount() {
       var slugs = selectedSlugs();
-      var n = slugs.reduce(function (sum, s) { return sum + (bySlug[s] ? deckSize(bySlug[s]) : 0); }, 0);
+      var n = slugs.reduce(function (sum, s) { return sum + sizeOf(s); }, 0);
       countEl.textContent = n + " cards from " + slugs.length + (slugs.length === 1 ? " deck" : " decks") + " selected";
       store.saveSettings({ players: playersEl.value, deckSlugs: slugs });
     }
@@ -150,12 +168,44 @@
       cb.addEventListener("change", refreshCount);
     });
 
+    /* custom deck tick-boxes, rebuilt whenever custom decks change */
+    function renderCustomCheckboxes() {
+      if (!customEl) return;
+      var keep = {};
+      customEl.querySelectorAll("input[type=checkbox]:checked").forEach(function (cb) { keep[cb.value] = true; });
+      customEl.innerHTML = "";
+      var objs = customDeckObjects();
+      if (!objs.length) {
+        var p = document.createElement("p");
+        p.className = "small";
+        p.textContent = "No custom decks yet — write your own questions in the custom deck builder below and they will appear here, ready to mix in.";
+        customEl.appendChild(p);
+        return;
+      }
+      objs.forEach(function (d) {
+        var label = document.createElement("label");
+        label.className = "kit-deck-item";
+        var cb = document.createElement("input");
+        cb.type = "checkbox"; cb.value = d.slug;
+        if (keep[d.slug]) cb.checked = true;
+        var txt = document.createElement("span");
+        var strong = document.createElement("strong"); strong.textContent = d.name;
+        var meta = document.createElement("span"); meta.className = "small";
+        meta.textContent = deckSize(d) + " cards · " + d.ages;
+        txt.appendChild(strong); txt.appendChild(document.createElement("br")); txt.appendChild(meta);
+        label.appendChild(cb); label.appendChild(txt);
+        customEl.appendChild(label);
+        cb.addEventListener("change", refreshCount);
+      });
+    }
+    renderCustomCheckboxes();
+
     /* restore saved settings (device-only) */
     var saved = store.loadSettings();
     if (saved) {
       playersEl.value = saved.players;
       saved.deckSlugs.forEach(function (slug) {
-        var cb = decksEl.querySelector("input[value='" + slug + "']");
+        var cb = document.querySelector("[data-kit-decks] input[value='" + slug + "'], [data-custom-decks] input[value='" + slug + "']");
         if (cb) cb.checked = true;
       });
     }
@@ -254,7 +304,7 @@
       var slugs = selectedSlugs();
       if (!slugs.length) { statusEl.textContent = "Tick at least one deck first."; return; }
       var settings = store.loadSettings() || normalizeSettings({ players: playersEl.value, deckSlugs: slugs });
-      var cards = buildKit(decks, slugs, Math.random);
+      var cards = buildKit(allDecks(), slugs, Math.random);
       var name = (nameEl.value || "").trim() || "My Party Kit";
       var kit = {
         id: "kit-" + Date.now().toString(36),
@@ -277,6 +327,120 @@
       if (play) startPlay(play.kit);
     });
     document.querySelector("[data-kit-print]").addEventListener("click", function () { window.print(); });
+
+    /* Wave D: TV mode + session scores on the kit play area */
+    var playBoxEl = document.querySelector("[data-kit-playbox]");
+    var extrasHandle = (Extras && playBoxEl) ? Extras.attachPlayExtras(playBoxEl, {
+      storageKey: "pqh.score-session.v1:my-party-kit",
+      onAdvance: function () { draw(); }
+    }) : null;
+    if (extrasHandle) {
+      var origDraw = draw;
+      draw = function () { origDraw(); extrasHandle.notifyAdvance(); };
+      document.querySelector("[data-kit-draw]").addEventListener("click", function () { extrasHandle.notifyAdvance(); });
+    }
+
+    /* ------------------------------------------ custom deck builder */
+    var cNameEl = document.querySelector("[data-custom-name]");
+    var cQEl = document.querySelector("[data-custom-question]");
+    var cPendingEl = document.querySelector("[data-custom-pending]");
+    var cStatusEl = document.querySelector("[data-custom-status]");
+    var cListEl = document.querySelector("[data-custom-list]");
+    var cSaveBtn = document.querySelector("[data-custom-save]");
+    var pending = [];
+    var editingId = null;
+    function renderPending() {
+      if (!cPendingEl) return;
+      cPendingEl.innerHTML = "";
+      if (!pending.length) {
+        var p = document.createElement("p");
+        p.className = "small";
+        p.textContent = "No questions yet. Type a question and tap Add question — each one is checked against the same clean list as our own cards before it can be added.";
+        cPendingEl.appendChild(p);
+        return;
+      }
+      pending.forEach(function (q, idx) {
+        var row = document.createElement("div");
+        row.className = "kit-saved-row";
+        var span = document.createElement("span"); span.textContent = (idx + 1) + ". " + q;
+        var rm = document.createElement("button");
+        rm.type = "button"; rm.className = "btn ghost"; rm.textContent = "Remove";
+        rm.addEventListener("click", function () { pending.splice(idx, 1); renderPending(); });
+        row.appendChild(span); row.appendChild(rm);
+        cPendingEl.appendChild(row);
+      });
+    }
+    function renderCustomList() {
+      if (!cListEl || !customStore) return;
+      cListEl.innerHTML = "";
+      var list = customStore.listDecks();
+      if (!list.length) {
+        var p = document.createElement("p");
+        p.className = "small";
+        p.textContent = "No custom decks saved yet. Your decks stay on this device only — never uploaded, no account, and clearing browser storage deletes them.";
+        cListEl.appendChild(p);
+        return;
+      }
+      list.forEach(function (deck) {
+        var row = document.createElement("div");
+        row.className = "kit-saved-row";
+        var info = document.createElement("span");
+        var strong = document.createElement("strong"); strong.textContent = deck.name;
+        var meta = document.createElement("span"); meta.className = "small";
+        meta.textContent = " — " + deck.questions.length + (deck.questions.length === 1 ? " question" : " questions") + " · saved on this device only · tick it in the kit builder above to mix it in";
+        info.appendChild(strong); info.appendChild(meta);
+        var editBtn = document.createElement("button");
+        editBtn.type = "button"; editBtn.className = "btn"; editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", function () {
+          editingId = deck.id;
+          cNameEl.value = deck.name;
+          pending = deck.questions.slice();
+          if (cSaveBtn) cSaveBtn.textContent = "Save changes to this deck";
+          renderPending();
+          cStatusEl.textContent = "Editing “" + deck.name + "”. Change the name or questions, then save.";
+          cNameEl.scrollIntoView({ behavior: "smooth", block: "center" });
+        });
+        var delBtn = document.createElement("button");
+        delBtn.type = "button"; delBtn.className = "btn ghost"; delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", function () {
+          customStore.deleteDeck(deck.id);
+          if (editingId === deck.id) { editingId = null; pending = []; cNameEl.value = ""; if (cSaveBtn) cSaveBtn.textContent = "Save my custom deck"; renderPending(); }
+          cStatusEl.textContent = "Deleted “" + deck.name + "” from this device.";
+          renderCustomList(); renderCustomCheckboxes(); refreshCount();
+        });
+        row.appendChild(info); row.appendChild(editBtn); row.appendChild(delBtn);
+        cListEl.appendChild(row);
+      });
+    }
+    var cAddBtn = document.querySelector("[data-custom-add]");
+    if (cAddBtn && cQEl && customStore) {
+      cAddBtn.addEventListener("click", function () {
+        var q = cQEl.value.trim();
+        if (!q) { cStatusEl.textContent = "Type a question first."; return; }
+        var chk = Extras.checkClean(q);
+        if (!chk.ok) { cStatusEl.textContent = chk.message; return; }
+        pending.push(q);
+        cQEl.value = "";
+        cStatusEl.textContent = "Added — that question passed the clean check.";
+        renderPending();
+        cQEl.focus();
+      });
+    }
+    if (cSaveBtn && customStore) {
+      cSaveBtn.addEventListener("click", function () {
+        var res = editingId
+          ? customStore.updateDeck(editingId, cNameEl.value, pending)
+          : customStore.createDeck(cNameEl.value, pending);
+        if (!res.ok) { cStatusEl.textContent = res.message; return; }
+        cStatusEl.textContent = "Saved on this device only — “" + res.deck.name + "” (" + res.deck.questions.length + " questions). Nothing was uploaded. Tick it in the kit builder above to mix it with the built-in decks.";
+        editingId = null; pending = []; cNameEl.value = "";
+        cSaveBtn.textContent = "Save my custom deck";
+        renderPending(); renderCustomList(); renderCustomCheckboxes(); refreshCount();
+      });
+    }
+    renderPending();
+    renderCustomList();
+
     renderList();
   }
 

@@ -82,6 +82,9 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="manifest" href="/site.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/assets/css/style.css">
 <script type="application/ld+json">{ld}</script>
 {ld_extra}
@@ -112,6 +115,7 @@ def sisters():
         f'<span>{d}</span></span><span class="sister-go">Open →</span></a>'
         for n, m, c, u, d in SISTERS)
     return f"""<section class="sisters">
+  <p class="eyebrow">Keep playing</p>
   <h2>Related sites</h2>
   <div class="sister-grid">{cards}</div>
 </section>
@@ -189,6 +193,7 @@ def directory():
             for n, u, l in entries)
         groups += f'<div class="fleet-group"><h3>{esc(gname)}</h3><ul>{links}</ul></div>'
     return ('<section class="fleet-dir" id="all-our-websites">\n'
+            '  <p class="eyebrow">The fleet</p>\n'
             '  <h2>All our websites</h2>\n'
             '  <p class="small">Every free tool and guide in the WebMint fleet — one family, no sign-ups.</p>\n'
             f'  <div class="fleet-grid">{groups}</div>\n'
@@ -257,12 +262,48 @@ def esc(s):
 def deck_card(d):
     total = deck_total(d)
     return (f'<a class="card" href="/{d["slug"]}/">'
+            f'<span class="card-tile"><span class="card-tile-kind">{esc(KIND_NAME[d["kind"]])}</span>'
+            f'<span class="card-tile-count">{total}<small>cards</small></span></span>'
             f'<span class="card-title">{esc(d["name"])}</span>'
             f'<span class="chip-row"><span class="chip">{esc(d["ages"])}</span>'
-            f'<span class="chip chip-count">{total} cards</span>'
             f'<span class="chip chip-players">{esc(d["players"])}</span></span>'
             f'<span class="card-ex">{esc(d["blurb"])}</span>'
             f'<span class="card-go">Play this deck →</span></a>')
+
+
+def play_extras_html():
+    """Wave D play extras: TV mode + optional session score-keeping.
+    Wired by assets/js/extras.js on every play area (deck pages, home
+    quick play, My Party Kit). Scores and settings stay on the device."""
+    return """<div class="play-extras">
+  <h3>TV mode — put this game on the big screen</h3>
+  <div class="tv-controls">
+    <button type="button" class="btn" data-tv-toggle>TV mode</button>
+    <label>Auto-advance every
+      <select class="kit-input" data-tv-seconds>
+        <option value="0">Off</option>
+        <option value="5">5</option>
+        <option value="10">10</option>
+        <option value="15" selected>15</option>
+        <option value="30">30</option>
+        <option value="60">60</option>
+      </select> seconds</label>
+  </div>
+  <p class="small">TV mode makes the card huge and fullscreen — read it from across the room. Space or → still advances by hand, and the timer (3–120 seconds) can move the game along on its own. Great for classrooms, team sessions and showing the game to a crowd.</p>
+  <h3>Keep score (optional)</h3>
+  <p>
+    <input type="text" class="kit-input" data-score-name maxlength="40" placeholder="Player name">
+    <button type="button" class="btn" data-score-add>Add player</button>
+  </p>
+  <p class="small" data-score-status></p>
+  <div data-score-rows></div>
+  <p>
+    <button type="button" class="btn ghost" data-score-tally-btn>Show final tally</button>
+    <button type="button" class="btn ghost" data-score-reset>Clear scores</button>
+  </p>
+  <p class="score-tally" data-score-tally hidden></p>
+  <p class="small">Scores are just for this session: they are saved in your browser on this device only, never uploaded, and there is no leaderboard. Clear them any time.</p>
+</div>"""
 
 
 def play_box(d):
@@ -297,6 +338,7 @@ def play_box(d):
     <a class="btn ghost" href="/{d["slug"]}/print/">Print this deck</a>
   </div>
   <p class="small">Keyboard: Space or → draws the next card. Everything runs on this page — no reloads, no account, nothing leaves your device.</p>
+  {play_extras_html()}
 </section>
 <script type="application/json" id="deck-data">{data_json}</script>"""
 
@@ -336,26 +378,30 @@ def deck_page(d):
 {play_box(d)}
 <div class="ad-slot" data-slot="deck-after-play"></div>
 <section>
+  <p class="eyebrow">How to play</p>
   <h2>How to play</h2>
   <div class="steps">{steps}</div>
 </section>
 <section>
+  <p class="eyebrow">Full deck</p>
   <h2>Every card in this deck</h2>
   <p>All {total} cards, in the open — this is the same deck the game above draws from, so you can check every single card before you hand it to a child, a class or a team. That is the difference between this site and a random list.</p>
   {question_list(d)}
 </section>
 <section>
+  <p class="eyebrow">Good to know</p>
   <h2>Questions about this deck</h2>
   {faq_html(d["faqs"])}
 </section>
 <section>
+  <p class="eyebrow">Keep playing</p>
   <h2>More decks</h2>
   <div class="cards">{rel_cards}</div>
 </section>
 """
     return page(f'{d["title"]} — Party Questions Hub', d["desc"], path, body,
                 faq_ld(d["faqs"]) + app_ld(d["name"], path),
-                '<script src="/assets/js/deck.js" defer></script>')
+                '<script src="/assets/js/extras.js" defer></script><script src="/assets/js/deck.js" defer></script>')
 
 
 def print_page(d):
@@ -414,25 +460,54 @@ def home_page():
     tod = "".join(deck_card(d) for d in DECKS if d["kind"] == "tod")
     more = "".join(deck_card(d) for d in DECKS if d["kind"] in ("ice", "nhie"))
     quick = BY_SLUG["would-you-rather-kids"]
+    fan_tod = BY_SLUG["truth-or-dare-family"]
+    fan_ice = BY_SLUG["icebreaker-questions"]
+    fan = f"""
+  <div class="fan">
+    <div class="fan-card fan-card-1">
+      <span class="fan-kind">Truth or Dare · Family</span>
+      <p class="fan-text">{esc(fan_tod["piles"]["dare"][0])}</p>
+      <span class="fan-deck">{esc(fan_tod["name"])} · {esc(fan_tod["ages"])} · {deck_total(fan_tod)} cards</span>
+    </div>
+    <div class="fan-card fan-card-2">
+      <span class="fan-kind">Would You Rather · Kids</span>
+      <p class="fan-text">{esc(quick["piles"]["main"][0])}</p>
+      <span class="fan-deck">{esc(quick["name"])} · {esc(quick["ages"])} · {deck_total(quick)} cards</span>
+    </div>
+    <div class="fan-card fan-card-3">
+      <span class="fan-kind">Icebreaker Questions</span>
+      <p class="fan-text">{esc(fan_ice["piles"]["main"][0])}</p>
+      <span class="fan-deck">{esc(fan_ice["name"])} · {esc(fan_ice["ages"])} · {deck_total(fan_ice)} cards</span>
+    </div>
+  </div>"""
     items_ld = {"@context": "https://schema.org", "@type": "ItemList",
                 "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": d["name"],
                                      "url": BASE + "/" + d["slug"] + "/"} for i, d in enumerate(DECKS)]}
     body = f"""
-<section class="hero">
-  <p class="kicker">Clean party question games — free, no account</p>
-  <h1>Start a clean party game in <span>one tap</span></h1>
+<section class="hero hero-home on-deep">
+  <p class="eyebrow">Clean party question games</p>
+  <h1>Start a clean party game in <span>one tap.</span></h1>
   <p class="lede">{TOTAL_CARDS} cards in {N_DECKS} tap-to-play decks — Would You Rather, Truth or Dare, icebreakers and Never Have I Ever — written for kids, families, friends and workplaces. Every deck is age-labelled and checked clean before it is published.</p>
-  <p><a class="btn" href="#quick-play">Play now — one tap, no sign-up</a>
+  <p class="hero-ctas"><a class="btn" href="#quick-play">Play now — one tap, no sign-up</a>
   <a class="btn ghost" href="/my-party-kit/">Build My Party Kit</a></p>
+  <div class="proof">
+    <div class="stat"><b>{TOTAL_CARDS}</b><span>question cards</span></div>
+    <div class="stat"><b>{N_DECKS}</b><span>labelled decks</span></div>
+    <div class="stat"><b>4</b><span>game types</span></div>
+    <div class="stat"><b>100%</b><span>checked clean</span></div>
+  </div>
   <p class="small">Free to play and to print, on any device. One honest limit: you can mix our {TOTAL_CARDS} checked cards into your own kit, but you cannot add your own questions — every card here is one we wrote and checked, and that is what keeps the clean promise true.</p>
+  {fan}
 </section>
-<section id="quick-play">
-  <h2>Quick play — a game running in under 30 seconds</h2>
+<section id="quick-play" class="band">
+  <p class="eyebrow">Quick play</p>
+  <h2>A game running in under 30 seconds.</h2>
   <p>No picking, no setup: this is the full Would You Rather — Kids deck ({deck_total(quick)} cards, Ages 6+), shuffled and ready right here. Tap Next card and you are playing.</p>
   {play_box(quick)}
   <p class="small">Want a different crowd? Every deck below plays exactly like this, on its own page.</p>
 </section>
-<section class="promise">
+<section class="promise band band-tint bleed">
+  <p class="eyebrow">Our promise</p>
   <h2>The clean promise</h2>
   <div class="steps">
     <div class="step"><strong>Written clean, on purpose</strong>Every card on this site was written in-house for a labelled audience — Ages 6+, Family, Ages 10+ or Work-safe.</div>
@@ -441,20 +516,24 @@ def home_page():
     <div class="step"><strong>Pass always wins</strong>Every game has a Pass button, and the house rule is printed on every page: nobody has to play a card they are not comfortable with.</div>
   </div>
 </section>
-<section>
+<section class="band">
+  <p class="eyebrow">Deck library</p>
   <h2>Would You Rather decks</h2>
   <div class="cards">{wyr}</div>
 </section>
 <div class="ad-slot" data-slot="home-mid"></div>
-<section>
+<section class="band band-tint bleed">
+  <p class="eyebrow">Deck library</p>
   <h2>Truth or Dare decks — the clean kind</h2>
   <div class="cards">{tod}</div>
 </section>
-<section>
+<section class="band">
+  <p class="eyebrow">Deck library</p>
   <h2>Icebreakers &amp; Never Have I Ever</h2>
   <div class="cards">{more}</div>
 </section>
-<section>
+<section class="band band-tint bleed">
+  <p class="eyebrow">My Party Kit</p>
   <h2>My Party Kit — your own mixed deck</h2>
   <div class="steps">
     <div class="step"><strong>1. Tick the decks</strong>Mix any of the {N_DECKS} decks — a few kids' decks for a birthday, work decks for a team session, or all {TOTAL_CARDS} cards at once.</div>
@@ -464,7 +543,8 @@ def home_page():
   </div>
   <p><a class="btn" href="/my-party-kit/">Open My Party Kit</a></p>
 </section>
-<section>
+<section class="band">
+  <p class="eyebrow">How it works</p>
   <h2>How it works</h2>
   <div class="steps">
     <div class="step"><strong>1. Pick a deck</strong>Choose by audience — kids, family, friends or work. The label on the deck is a promise about every card inside it.</div>
@@ -473,16 +553,24 @@ def home_page():
     <div class="step"><strong>4. Or print it</strong>Every deck has a free printable version — cut-out cards for classrooms, office parties and game nights.</div>
   </div>
 </section>
-<section>
+<section class="band">
+  <p class="eyebrow">Questions</p>
   <h2>Questions</h2>
   {faq_html(HOME_FAQS)}
+</section>
+<section class="band band-deep bleed closing on-deep">
+  <p class="eyebrow">Party Questions Hub</p>
+  <h2>Start a clean party game in one tap.</h2>
+  <p>{TOTAL_CARDS} checked cards in {N_DECKS} decks are shuffled and waiting — no account, no download, and every card listed openly before anyone plays it.</p>
+  <p class="hero-ctas"><a class="btn" href="#quick-play">Play now — one tap, no sign-up</a></p>
+  <p class="small">Pass always wins: nobody has to play a card they are not comfortable with.</p>
 </section>
 """
     return page("Party Questions Hub — Clean Would You Rather, Truth or Dare & Icebreakers",
                 f"{TOTAL_CARDS} clean party question cards in {N_DECKS} tap-to-play decks: Would You Rather, Truth or Dare, icebreakers and Never Have I Ever for kids, families, friends and work. Every deck age-labelled, checked clean, and printable.",
                 "/", body, faq_ld(HOME_FAQS) + app_ld("Party Questions Hub", "/") +
                 '<script type="application/ld+json">' + json.dumps(items_ld) + '</script>',
-                '<script src="/assets/js/deck.js" defer></script>')
+                '<script src="/assets/js/extras.js" defer></script><script src="/assets/js/deck.js" defer></script>')
 
 
 def kit_page():
@@ -493,9 +581,10 @@ def kit_page():
 <section class="hero">
   <p class="kicker">My Party Kit · saved on this device only</p>
   <h1>Build your own <span>mixed deck</span></h1>
-  <p class="lede">Tick any of the {N_DECKS} decks below and the kit builder mixes their cards into one shuffled deck — up to all {TOTAL_CARDS} cards at once. Save the kit together with your game settings (players, deck choices), then play it here or print it as cut-out cards. Free, no account, and nothing leaves your device: kits live in your browser's own storage, so clearing that storage deletes them.</p>
+  <p class="lede">Tick any of the {N_DECKS} decks below and the kit builder mixes their cards into one shuffled deck — up to all {TOTAL_CARDS} cards at once. You can also write your own questions into a private custom deck (below) and mix those in too: your words stay on this device only, and every custom question has to pass the same clean check as our own cards before it can be saved. Save the kit together with your game settings (players, deck choices), then play it here or print it as cut-out cards. Free, no account, and nothing leaves your device: kits live in your browser's own storage, so clearing that storage deletes them.</p>
 </section>
 <section class="kit-screen">
+  <p class="eyebrow">Step one</p>
   <h2>1. Build your kit</h2>
   <p>
     <label>Kit name<br><input type="text" class="kit-input" data-kit-name maxlength="60" placeholder="e.g. Saturday family kit"></label>
@@ -504,11 +593,14 @@ def kit_page():
     <label>Players<br><input type="number" class="kit-input kit-num" data-kit-players min="1" max="50" value="4"></label>
   </p>
   <div class="kit-deck-list" data-kit-decks></div>
+  <h3>Your custom decks</h3>
+  <div class="kit-deck-list" data-custom-decks></div>
   <p class="kit-count" data-kit-count></p>
   <p><button type="button" class="btn" data-kit-build>Build &amp; save my kit</button></p>
   <p class="small" data-kit-status></p>
 </section>
 <section class="kit-screen" data-kit-playwrap hidden>
+  <p class="eyebrow">Step two</p>
   <h2>2. Play your kit</h2>
   <div class="play-box">
     <div class="play-top">
@@ -530,11 +622,13 @@ def kit_page():
 </section>
 <div class="ad-slot" data-slot="kit-after-play"></div>
 <section class="kit-screen">
+  <p class="eyebrow">On this device</p>
   <h2>Your saved kits</h2>
   <p class="small">Saved on this device only — they are stored in this browser, never uploaded, and no account is involved. A kit saved here will not appear on another phone or browser.</p>
   <div data-kit-list></div>
 </section>
 <section class="kit-screen">
+  <p class="eyebrow">How it works</p>
   <h2>How My Party Kit works</h2>
   <div class="steps">
     <div class="step"><strong>Same checked cards</strong>A kit only ever contains cards from the {N_DECKS} decks on this site — the same cards you can read in full on each deck page.</div>
@@ -552,7 +646,7 @@ def kit_page():
     return page("My Party Kit — Build Your Own Mixed Deck — Party Questions Hub",
                 f"Build a custom mixed party-question deck from all {TOTAL_CARDS} clean cards in {N_DECKS} decks. Save kits and game settings on your device only, play them in the browser, or print them free.",
                 "/my-party-kit/", body, app_ld("My Party Kit — Party Questions Hub", "/my-party-kit/"),
-                '<script src="/assets/js/kit.js" defer></script>')
+                '<script src="/assets/js/extras.js" defer></script><script src="/assets/js/kit.js" defer></script>')
 
 
 def about_page():
