@@ -50,7 +50,7 @@ HOW_TO = {
 
 NAV = [("Would You Rather", "/would-you-rather-kids/"), ("Truth or Dare", "/truth-or-dare-kids/"),
        ("For Work", "/truth-or-dare-work/"), ("Icebreakers", "/icebreaker-questions/"),
-       ("Never Have I Ever", "/never-have-i-ever-family/")]
+       ("Never Have I Ever", "/never-have-i-ever-family/"), ("My Party Kit", "/my-party-kit/")]
 
 
 def head(title, desc, path, ld_extra="", noindex=False):
@@ -334,6 +334,7 @@ def deck_page(d):
   </p>
 </section>
 {play_box(d)}
+<div class="ad-slot" data-slot="deck-after-play"></div>
 <section>
   <h2>How to play</h2>
   <div class="steps">{steps}</div>
@@ -401,6 +402,8 @@ HOME_FAQS = [
      "Yes. Every deck page has a Print button that opens a printable sheet of all its cards as cut-outs — free for home, classroom and workplace use. Teachers and team leaders: print a set and keep it in a drawer."),
     ("How many questions are there in total?",
      f"{TOTAL_CARDS} cards across {N_DECKS} decks, and every single one is listed openly on its deck page — you can read the whole deck before anyone plays it."),
+    ("What is My Party Kit?",
+     f"Your own mixed deck. On the My Party Kit page you tick any of the {N_DECKS} decks, set your player count, and save the mix — it is stored in your browser on your own device only, never uploaded, and you can play it or print it whenever you come back. You can mix our checked cards freely; adding your own questions is not offered, because every card here has to be one we wrote and checked."),
     ("Is Party Questions Hub free?",
      "Yes, completely — playing and printing are free."),
 ]
@@ -410,16 +413,24 @@ def home_page():
     wyr = "".join(deck_card(d) for d in DECKS if d["kind"] == "wyr")
     tod = "".join(deck_card(d) for d in DECKS if d["kind"] == "tod")
     more = "".join(deck_card(d) for d in DECKS if d["kind"] in ("ice", "nhie"))
+    quick = BY_SLUG["would-you-rather-kids"]
     items_ld = {"@context": "https://schema.org", "@type": "ItemList",
                 "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": d["name"],
                                      "url": BASE + "/" + d["slug"] + "/"} for i, d in enumerate(DECKS)]}
     body = f"""
 <section class="hero">
-  <p class="kicker">Clean party question games</p>
-  <h1>Party questions you can hand to <span>anyone</span></h1>
-  <p class="lede">{TOTAL_CARDS} cards in {N_DECKS} tap-to-play decks — Would You Rather, Truth or Dare, icebreakers and Never Have I Ever — written for kids, families, friends and workplaces. Every deck is age-labelled and checked clean. No adult content, no dating decks, no drinking games. Not here, not anywhere on this site.</p>
-  <p><a class="btn" href="/would-you-rather-kids/">Start with Would You Rather — Kids</a>
-  <a class="btn ghost" href="/truth-or-dare-friends/">Truth or Dare — Friends</a></p>
+  <p class="kicker">Clean party question games — free, no account</p>
+  <h1>Start a clean party game in <span>one tap</span></h1>
+  <p class="lede">{TOTAL_CARDS} cards in {N_DECKS} tap-to-play decks — Would You Rather, Truth or Dare, icebreakers and Never Have I Ever — written for kids, families, friends and workplaces. Every deck is age-labelled and checked clean before it is published.</p>
+  <p><a class="btn" href="#quick-play">Play now — one tap, no sign-up</a>
+  <a class="btn ghost" href="/my-party-kit/">Build My Party Kit</a></p>
+  <p class="small">Free to play and to print, on any device. One honest limit: you can mix our {TOTAL_CARDS} checked cards into your own kit, but you cannot add your own questions — every card here is one we wrote and checked, and that is what keeps the clean promise true.</p>
+</section>
+<section id="quick-play">
+  <h2>Quick play — a game running in under 30 seconds</h2>
+  <p>No picking, no setup: this is the full Would You Rather — Kids deck ({deck_total(quick)} cards, Ages 6+), shuffled and ready right here. Tap Next card and you are playing.</p>
+  {play_box(quick)}
+  <p class="small">Want a different crowd? Every deck below plays exactly like this, on its own page.</p>
 </section>
 <section class="promise">
   <h2>The clean promise</h2>
@@ -434,6 +445,7 @@ def home_page():
   <h2>Would You Rather decks</h2>
   <div class="cards">{wyr}</div>
 </section>
+<div class="ad-slot" data-slot="home-mid"></div>
 <section>
   <h2>Truth or Dare decks — the clean kind</h2>
   <div class="cards">{tod}</div>
@@ -441,6 +453,16 @@ def home_page():
 <section>
   <h2>Icebreakers &amp; Never Have I Ever</h2>
   <div class="cards">{more}</div>
+</section>
+<section>
+  <h2>My Party Kit — your own mixed deck</h2>
+  <div class="steps">
+    <div class="step"><strong>1. Tick the decks</strong>Mix any of the {N_DECKS} decks — a few kids' decks for a birthday, work decks for a team session, or all {TOTAL_CARDS} cards at once.</div>
+    <div class="step"><strong>2. Save your kit</strong>Your mixed deck and your game settings (players, deck choices) are saved in your browser, on this device only. Nothing is uploaded and there is no account.</div>
+    <div class="step"><strong>3. Play it any time</strong>Your saved kits are waiting on the kit page next visit — draw, pass and shuffle like any deck here.</div>
+    <div class="step"><strong>4. Or print your kit</strong>Print your mixed deck as cut-out cards, free for home, classroom and workplace use.</div>
+  </div>
+  <p><a class="btn" href="/my-party-kit/">Open My Party Kit</a></p>
 </section>
 <section>
   <h2>How it works</h2>
@@ -459,7 +481,78 @@ def home_page():
     return page("Party Questions Hub — Clean Would You Rather, Truth or Dare & Icebreakers",
                 f"{TOTAL_CARDS} clean party question cards in {N_DECKS} tap-to-play decks: Would You Rather, Truth or Dare, icebreakers and Never Have I Ever for kids, families, friends and work. Every deck age-labelled, checked clean, and printable.",
                 "/", body, faq_ld(HOME_FAQS) + app_ld("Party Questions Hub", "/") +
-                '<script type="application/ld+json">' + json.dumps(items_ld) + '</script>')
+                '<script type="application/ld+json">' + json.dumps(items_ld) + '</script>',
+                '<script src="/assets/js/deck.js" defer></script>')
+
+
+def kit_page():
+    data = {"decks": [{"slug": d["slug"], "name": d["name"], "kind": d["kind"],
+                       "ages": d["ages"], "piles": d["piles"]} for d in DECKS]}
+    data_json = json.dumps(data).replace("</", "<\\/")
+    body = f"""
+<section class="hero">
+  <p class="kicker">My Party Kit · saved on this device only</p>
+  <h1>Build your own <span>mixed deck</span></h1>
+  <p class="lede">Tick any of the {N_DECKS} decks below and the kit builder mixes their cards into one shuffled deck — up to all {TOTAL_CARDS} cards at once. Save the kit together with your game settings (players, deck choices), then play it here or print it as cut-out cards. Free, no account, and nothing leaves your device: kits live in your browser's own storage, so clearing that storage deletes them.</p>
+</section>
+<section class="kit-screen">
+  <h2>1. Build your kit</h2>
+  <p>
+    <label>Kit name<br><input type="text" class="kit-input" data-kit-name maxlength="60" placeholder="e.g. Saturday family kit"></label>
+  </p>
+  <p>
+    <label>Players<br><input type="number" class="kit-input kit-num" data-kit-players min="1" max="50" value="4"></label>
+  </p>
+  <div class="kit-deck-list" data-kit-decks></div>
+  <p class="kit-count" data-kit-count></p>
+  <p><button type="button" class="btn" data-kit-build>Build &amp; save my kit</button></p>
+  <p class="small" data-kit-status></p>
+</section>
+<section class="kit-screen" data-kit-playwrap hidden>
+  <h2>2. Play your kit</h2>
+  <div class="play-box">
+    <div class="play-top">
+      <span class="chip chip-big" data-kit-playtitle>Your kit</span>
+      <span class="counter" data-kit-counter></span>
+    </div>
+    <div class="stage-card">
+      <span class="card-kind" data-kit-kind></span>
+      <p class="card-text" data-kit-card>Tap Next card to draw the first card from your kit.</p>
+    </div>
+    <div class="play-controls">
+      <button type="button" class="btn" data-kit-draw>Next card</button>
+      <button type="button" class="btn ghost" data-kit-pass>Pass</button>
+      <button type="button" class="btn ghost" data-kit-shuffle>Shuffle</button>
+      <button type="button" class="btn ghost" data-kit-print>Print this kit</button>
+    </div>
+    <p class="small">Every card still shows which deck it came from. Pass always wins: nobody has to play a card they are not comfortable with.</p>
+  </div>
+</section>
+<div class="ad-slot" data-slot="kit-after-play"></div>
+<section class="kit-screen">
+  <h2>Your saved kits</h2>
+  <p class="small">Saved on this device only — they are stored in this browser, never uploaded, and no account is involved. A kit saved here will not appear on another phone or browser.</p>
+  <div data-kit-list></div>
+</section>
+<section class="kit-screen">
+  <h2>How My Party Kit works</h2>
+  <div class="steps">
+    <div class="step"><strong>Same checked cards</strong>A kit only ever contains cards from the {N_DECKS} decks on this site — the same cards you can read in full on each deck page.</div>
+    <div class="step"><strong>Settings remembered</strong>Your player count and deck choices are restored next visit, so rebuilding a favourite kit takes seconds.</div>
+    <div class="step"><strong>Device-only, honestly</strong>There is no sync and no backup — that is the trade for zero accounts and zero uploads. Print a kit if you want a copy that outlives the browser.</div>
+    <div class="step"><strong>Print your mix</strong>Play a kit, then tap Print this kit for a cut-out sheet of exactly the cards in it — free for home, classroom and workplace use.</div>
+  </div>
+</section>
+<section class="kit-print">
+  <h2 data-kit-print-title>My Party Kit — printable cards</h2>
+  <div class="print-grid" data-kit-print-grid></div>
+  <p class="small">Party Questions Hub — My Party Kit · 100% clean, checked {CHECKED}. Print a set for the classroom, the office party or the family game night.</p>
+</section>
+<script type="application/json" id="kit-data">{data_json}</script>"""
+    return page("My Party Kit — Build Your Own Mixed Deck — Party Questions Hub",
+                f"Build a custom mixed party-question deck from all {TOTAL_CARDS} clean cards in {N_DECKS} decks. Save kits and game settings on your device only, play them in the browser, or print them free.",
+                "/my-party-kit/", body, app_ld("My Party Kit — Party Questions Hub", "/my-party-kit/"),
+                '<script src="/assets/js/kit.js" defer></script>')
 
 
 def about_page():
@@ -499,8 +592,11 @@ def privacy_page():
 <section>
 <p>Every game on Party Questions Hub runs entirely in your browser. The decks live in the page,
 the shuffle happens on your device, and no answer, score or card history is sent to a server,
-logged, or shared. There is no account and we ask for no personal details. This site shows ads
-served by Adsterra; ad partners may use cookies to show and measure ads.</p>
+logged, or shared. There is no account and we ask for no personal details. If you build a kit on
+the My Party Kit page, that kit and your game settings (players, deck choices) are stored in your
+browser's own storage on your device so they are there next time — they are never sent to us or
+anyone else, they do not appear on your other devices, and clearing your browser storage deletes
+them. This site shows ads served by Adsterra; ad partners may use cookies to show and measure ads.</p>
 </section>"""
     return page("Privacy — Party Questions Hub",
                 "Party Questions Hub's games run in your browser. Nothing you do in a game is sent anywhere, and there is no account.",
@@ -516,6 +612,7 @@ def not_found():
 
 PAGES = {}
 PAGES["index.html"] = home_page()
+PAGES["my-party-kit/index.html"] = kit_page()
 for _d in DECKS:
     PAGES[f'{_d["slug"]}/index.html'] = deck_page(_d)
     PAGES[f'{_d["slug"]}/print/index.html'] = print_page(_d)

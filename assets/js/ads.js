@@ -7,6 +7,9 @@
 window.ADS_CONFIG = {
   slots: {
     /* "page-top": "<script>atOptions={'key':'PASTE_728x90_KEY','format':'iframe','height':90,'width':728,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_728x90_KEY/invoke.js\"></script>", */
+    /* "deck-after-play": in-flow slot directly below the play area on deck pages (never over a card, never mid-round) — paste a 300x250 or Native invoke here at registration. */
+    /* "home-mid": in-flow slot between the deck sections on the home page — paste a 300x250 or Native invoke here at registration. */
+    /* "kit-after-play": in-flow slot below the My Party Kit play area — paste a 300x250 or Native invoke here at registration. */
     /* "page-bottom": "<script>atOptions={'key':'PASTE_300x250_KEY','format':'iframe','height':250,'width':300,'params':{}};</script><script data-cfasync=\"false\" src=\"https://HOST/22/PASTE_300x250_KEY/invoke.js\"></script><script async fetchpriority=\"high\" data-cfasync=\"false\" src=\"https://HOST/21/PASTE_NATIVE_KEY/invoke.js\"></script><div id=\"container-PASTE_NATIVE_KEY\"></div>" */
   },
   /* Labelled footer Smartlink goes here when the site's key exists:

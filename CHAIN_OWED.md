@@ -22,10 +22,26 @@ and verified locally (engine tests 31/31, cleanliness audit 0 hits on
 5. **Bing** — add + verify (msvalidate meta already in every head), submit sitemap.
 6. **GA4** — create a property in account "Imad's Websites" (417567704),
    then add the gtag block to `head()` in build.py (marked in code), rebuild, push.
-7. **Adsterra** — register the site (adult OFF; Native + 300×250 + 728×90 +
-   Smartlink; NO popunder/social bar), paste invoke keys into
-   `assets/js/ads.js` + the labelled footer Smartlink in build.py `foot()`,
-   rebuild, push.
+7. **Adsterra** — register the site (adult OFF; NO popunder/social bar),
+   then paste this site's own invoke keys into `assets/js/ads.js` +
+   the labelled footer Smartlink in build.py `foot()`, rebuild, push.
+   Units owed at registration (slot structures already built in-flow and
+   verified empty-safe — empty slots remove themselves):
+   - `page-top` — 728×90 banner (every page).
+   - `page-bottom` — 300×250 banner + Native banner (every page).
+   - `deck-after-play` — NEW Wave 4: in-flow slot directly below the play
+     area on all 11 deck pages (never over a card, never mid-round);
+     fill with a 300×250 or Native invoke.
+   - `home-mid` — NEW Wave 4: in-flow slot between the home page deck
+     sections; fill with a 300×250 or Native invoke.
+   - `kit-after-play` — NEW Wave 4: in-flow slot below the My Party Kit
+     play area; fill with a 300×250 or Native invoke.
+   - Labelled footer **Smartlink** — owed with its key at registration.
+   - **Download pattern: NOT APPLICABLE** — printable sheets (deck print
+     pages and kit printing) are browser print (`window.print()`); there
+     is no file download anywhere on this site, so no Smartlink goes on a
+     download and none is to be invented. Print CSS already excludes all
+     ad slots from the printed area.
 8. **WebMint hub card** — add Party Questions Hub to webmintpk.pages.dev
    (colour #E91E63) and bump the hub service worker version.
 9. **Sibling directories** — sibling sites add Party Questions Hub to their

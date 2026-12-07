@@ -28,7 +28,18 @@ adult-skewed listicles today.
   Ages 10+, Work-safe and "100% clean" chips appear on deck cards, play
   screens and print sheets. Dares are safe, silly, doable-in-the-room
   actions only.
-- Build: `python3 build.py` → 26 static pages (home, 11 deck pages,
+- **My Party Kit (Wave 4, 7 Dec 2026):** `/my-party-kit/` — build a custom
+  mixed deck from the same 700 checked cards (tick any of the 11 decks,
+  set a player count, name the kit), save kits + game settings (players,
+  deck choices) in browser local storage **on the device only** (labelled
+  as such everywhere; nothing uploaded, no account, no sync), then play
+  the kit in-page or print it as cut-out cards. The home page also carries
+  a one-tap **Quick play** box — the full Would You Rather — Kids deck
+  shuffled and playable on the first screen — and an outcome-first hero
+  with the one honest limit stated plainly (you can mix our checked cards,
+  you cannot add your own questions). Kit engine: `assets/js/kit.js`
+  (pure core shared with its tests).
+- Build: `python3 build.py` → 27 static pages (home, kit page, 11 deck pages,
   11 print pages, about, privacy, 404) + sitemap.xml + robots.txt +
   IndexNow key file. SEO: WebSite / WebApplication / FAQPage /
   BreadcrumbList / ItemList JSON-LD, all from real on-page facts.
@@ -36,15 +47,26 @@ adult-skewed listicles today.
   - `node tests/deck.test.mjs` — **31/31** engine checks (shuffle is a true
     permutation, draw/pass/counter semantics, exhaustion, reshuffle,
     truth/dare pile independence).
+  - `node tests/kit.test.mjs` — **26/26** kit checks (mixed-deck building
+    keeps every selected card exactly once with Truth/Dare/Question/
+    Statement labels, unknown slugs ignored, settings clamped, kit +
+    settings storage round-trip, corrupt storage falls back safely).
   - `python3 tests/audit.py` — **cleanliness audit: 700 cards scanned,
     0 banned-word hits** (alcohol, dating/romance, gambling, weapons,
     risky/embarrassing-dare vocabulary, word-boundary matched), deck
     counts asserted.
   - Built-page simulation: each deck's embedded JSON drawn through the
     real engine — full decks, unique cards, counters exact; print grids
-    carry every card; key routes serve 200.
+    carry every card; key routes serve 200. Wave 4 additions: the kit
+    page's embedded data builds a 700-card full mix through the real kit
+    engine, and the home quick-play deck draws all 70 cards uniquely.
 - Ads: fleet Adsterra slot pattern (page-top 728×90, page-bottom 300×250 +
-  Native, labelled footer Smartlink). Slots are empty placeholders until
+  Native, labelled footer Smartlink) plus Wave 4 in-flow structures:
+  `deck-after-play` directly below the play area on every deck page,
+  `home-mid` between the home deck sections, `kit-after-play` below the
+  kit play area — all in-flow, labelled when filled, never overlaying or
+  interrupting an active card or round, and print CSS keeps every ad slot
+  out of printed sheets. Slots are empty placeholders until
   this site's own invoke keys are pasted into `assets/js/ads.js` during the
   launch chain. **No popunder, no social bar — ever.**
 - Assumed production URL: https://party-questions.pages.dev (confirm at

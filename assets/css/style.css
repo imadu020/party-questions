@@ -87,6 +87,23 @@ ul.notes li{margin:.45em 0}
   .print-card{border-color:#888}
 }
 
+/* ---- My Party Kit ---- */
+.kit-input{font:inherit;font-size:1rem;padding:10px 14px;border:2px solid var(--line);border-radius:10px;max-width:100%;margin-top:4px}
+.kit-input:focus{outline:none;border-color:var(--accent)}
+.kit-num{width:110px}
+.kit-deck-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;margin:16px 0}
+.kit-deck-item{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-top:5px solid var(--accent);
+  border-radius:12px;padding:12px 14px;cursor:pointer;background:#fff}
+.kit-deck-item input{width:20px;height:20px;margin-top:3px;accent-color:var(--accent);flex:0 0 auto}
+.kit-count{font-weight:800;color:var(--accent-dark)}
+.kit-saved-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.kit-saved-row .btn{padding:8px 16px}
+.kit-print{display:none}
+@media print{
+  .kit-screen{display:none!important}
+  .kit-print{display:block!important}
+}
+
 /* ---- ads, sisters, directory, footer (fleet pattern) ---- */
 .ad-slot{margin:18px auto;text-align:center}
 .ad-slot:empty{display:none}
