@@ -453,7 +453,7 @@ HOME_FAQS = [
     ("How many questions are there in total?",
      f"{TOTAL_CARDS} cards across {N_DECKS} decks, and every single one is listed openly on its deck page — you can read the whole deck before anyone plays it."),
     ("What is My Party Kit?",
-     f"Your own mixed deck. On the My Party Kit page you tick any of the {N_DECKS} decks, set your player count, and save the mix — it is stored in your browser on your own device only, never uploaded, and you can play it or print it whenever you come back. You can mix our checked cards freely; adding your own questions is not offered, because every card here has to be one we wrote and checked."),
+     f"Your own mixed deck. On the My Party Kit page you tick any of the {N_DECKS} decks, set your player count, and save the mix — it is stored in your browser on your own device only, never uploaded, and you can play it or print it whenever you come back. You can mix our checked cards freely, and on the same page you can also write your own questions into a private custom deck — it stays on your device only, and every question you add must pass the same clean check as our own cards before it can be saved."),
     ("Is Party Questions Hub free?",
      "Yes, completely — playing and printing are free."),
 ]
@@ -500,7 +500,7 @@ def home_page():
     <div class="stat"><b>4</b><span>game types</span></div>
     <div class="stat"><b>100%</b><span>checked clean</span></div>
   </div>
-  <p class="small">Free to play and to print, on any device. One honest limit: you can mix our {TOTAL_CARDS} checked cards into your own kit, but you cannot add your own questions — every card here is one we wrote and checked, and that is what keeps the clean promise true.</p>
+  <p class="small">Free to play and to print, on any device. One honest note: every card in our decks is one we wrote and checked — that is what keeps the clean promise true. On the kit page you can also write your own questions into a private custom deck: your words stay on your device only, and each one must pass the same clean check as our cards before it can be saved.</p>
   {fan}
 </section>
 <section id="quick-play" class="band">
@@ -603,10 +603,27 @@ def kit_page():
   <p><button type="button" class="btn" data-kit-build>Build &amp; save my kit</button></p>
   <p class="small" data-kit-status></p>
 </section>
+<section class="kit-screen">
+  <p class="eyebrow">Your words</p>
+  <h2>Write your own custom deck</h2>
+  <p class="small">Your questions, your deck — saved on this device only, never uploaded, no account. Every question has to pass the same clean check as our own cards before it can be added, so a custom deck stays classroom- and family-safe. Once a deck is saved, tick it under “Your custom decks” in the kit builder above to mix it with the built-in decks.</p>
+  <p>
+    <label>Deck name<br><input type="text" class="kit-input" data-custom-name maxlength="60" placeholder="e.g. Our family questions"></label>
+  </p>
+  <p>
+    <label>Your question<br><input type="text" class="kit-input" data-custom-question maxlength="240" placeholder="Type a clean question…"></label>
+    <button type="button" class="btn" data-custom-add>Add question</button>
+  </p>
+  <div data-custom-pending></div>
+  <p><button type="button" class="btn" data-custom-save>Save my custom deck</button></p>
+  <p class="small" data-custom-status></p>
+  <h3>Your saved custom decks</h3>
+  <div data-custom-list></div>
+</section>
 <section class="kit-screen" data-kit-playwrap hidden>
   <p class="eyebrow">Step two</p>
   <h2>2. Play your kit</h2>
-  <div class="play-box">
+  <div class="play-box" data-kit-playbox>
     <div class="play-top">
       <span class="chip chip-big" data-kit-playtitle>Your kit</span>
       <span class="counter" data-kit-counter></span>
@@ -622,6 +639,7 @@ def kit_page():
       <button type="button" class="btn ghost" data-kit-print>Print this kit</button>
     </div>
     <p class="small">Every card still shows which deck it came from. Pass always wins: nobody has to play a card they are not comfortable with.</p>
+  {play_extras_html()}
   </div>
 </section>
 <div class="ad-slot" data-slot="kit-after-play"></div>
@@ -635,7 +653,7 @@ def kit_page():
   <p class="eyebrow">How it works</p>
   <h2>How My Party Kit works</h2>
   <div class="steps">
-    <div class="step"><strong>Same checked cards</strong>A kit only ever contains cards from the {N_DECKS} decks on this site — the same cards you can read in full on each deck page.</div>
+    <div class="step"><strong>Same checked cards</strong>A kit contains cards from the {N_DECKS} decks on this site — the same cards you can read in full on each deck page — plus any custom decks you wrote yourself above and ticked; your own questions pass the same clean check before they can be saved.</div>
     <div class="step"><strong>Settings remembered</strong>Your player count and deck choices are restored next visit, so rebuilding a favourite kit takes seconds.</div>
     <div class="step"><strong>Device-only, honestly</strong>There is no sync and no backup — that is the trade for zero accounts and zero uploads. Print a kit if you want a copy that outlives the browser.</div>
     <div class="step"><strong>Print your mix</strong>Play a kit, then tap Print this kit for a cut-out sheet of exactly the cards in it — free for home, classroom and workplace use.</div>
@@ -691,7 +709,8 @@ def privacy_page():
 <p>Every game on Party Questions Hub runs entirely in your browser. The decks live in the page,
 the shuffle happens on your device, and no answer, score or card history is sent to a server,
 logged, or shared. There is no account and we ask for no personal details. If you build a kit on
-the My Party Kit page, that kit and your game settings (players, deck choices) are stored in your
+the My Party Kit page, that kit, your game settings (players, deck choices), any custom decks you
+write there, and any session scores you keep are stored in your
 browser's own storage on your device so they are there next time — they are never sent to us or
 anyone else, they do not appear on your other devices, and clearing your browser storage deletes
 them. This site shows ads served by Adsterra; ad partners may use cookies to show and measure ads.</p>
