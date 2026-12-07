@@ -1,0 +1,568 @@
+#!/usr/bin/env python3
+"""Party Questions Hub — clean party question games.
+Static build, fleet pattern. Colour #E91E63 (hard party pink) on pure white.
+Launched 7 December 2026.
+
+Every card on this site was written in-house and passes the cleanliness
+audit in tests/audit.py: kids / family / friends / work decks only — no
+adult, dating, romance or drinking content anywhere. That is the brand.
+"""
+import json, os
+from data_decks import DECKS, BY_SLUG, deck_total, TOTAL_CARDS
+
+BASE = "https://party-questions.pages.dev"
+ROOT = os.path.dirname(os.path.abspath(__file__))
+CHECKED = "7 December 2026"
+INDEXNOW_KEY = "8d6ad9e2b5c769cd3b2dcf32090f5a8f"
+BRAND = "Party Questions Hub"
+N_DECKS = len(DECKS)
+
+KIND_NAME = {"wyr": "Would You Rather", "tod": "Truth or Dare",
+             "ice": "Icebreaker Questions", "nhie": "Never Have I Ever"}
+PILE_LABEL = {"wyr": "Question", "ice": "Question", "nhie": "Statement"}
+
+HOW_TO = {
+    "wyr": [
+        ("Draw a card", "Tap “Next card” and read the question out loud."),
+        ("Everyone must choose", "Pick one of the two options — “both” and “neither” are not allowed. That rule is what makes it funny."),
+        ("Say why", "The best part is the reason. Give everyone a moment to defend their choice."),
+        ("Next player", "Pass the phone or tap for the next card. No scores, no losing — play until you run out of steam, then shuffle and go again."),
+    ],
+    "tod": [
+        ("Take turns", "Sit in a circle (or pass the phone). On your turn, it is your choice: Truth or Dare."),
+        ("Draw your card", "Tap the Truth or Dare button to draw from that pile. The counter keeps track of both piles."),
+        ("Answer or do it", "Answer the truth honestly, or do the dare on the spot — every dare here can be done right where you are sitting."),
+        ("The house rule", "Not feeling a card? Tap Pass and draw another. Nobody ever has to play a card they are not comfortable with, and the group never argues about it."),
+    ],
+    "ice": [
+        ("Draw one card", "One card per person — or one card for the whole group to answer together."),
+        ("Give it a minute", "30 to 60 seconds per answer is plenty. Short answers start conversations; speeches end them."),
+        ("Introduce each other", "In a new class or team, pair up, swap answers, then introduce your partner to the group using what they said."),
+        ("Keep it moving", "One question is a warm-up; three questions is a session. Stop while it is still fun."),
+    ],
+    "nhie": [
+        ("Ten fingers up", "Every player holds up ten fingers. That is your score."),
+        ("Read a card", "Tap “Next card” and read the statement out loud: “Never have I ever…”."),
+        ("Done it? Finger down", "Anyone who HAS done the thing puts one finger down. Be honest — the family will catch you anyway."),
+        ("Last fingers up wins", "When only one player still has fingers up, they win the round. Shuffle and play again."),
+    ],
+}
+
+NAV = [("Would You Rather", "/would-you-rather-kids/"), ("Truth or Dare", "/truth-or-dare-kids/"),
+       ("For Work", "/truth-or-dare-work/"), ("Icebreakers", "/icebreaker-questions/"),
+       ("Never Have I Ever", "/never-have-i-ever-family/")]
+
+
+def head(title, desc, path, ld_extra="", noindex=False):
+    url = BASE + path
+    ld = ('{"@context":"https://schema.org","@type":"WebSite","name":"Party Questions Hub","url":"' + BASE + '/"}')
+    robots = '<meta name="robots" content="noindex, follow">' if noindex else ''
+    canon = '' if noindex else f'<link rel="canonical" href="{url}">'
+    # GA property is created in the launch chain; the gtag block is added then (fleet pattern).
+    return f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{title}</title>
+<meta name="description" content="{desc}">
+{robots}{canon}
+<meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
+<meta name="msvalidate.01" content="1E87C6B7FD19545AFC1FB12AB9DDC39A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Party Questions Hub">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:url" content="{url}">
+<meta property="og:image" content="{BASE}/assets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{title}">
+<meta name="twitter:description" content="{desc}">
+<link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="stylesheet" href="/assets/css/style.css">
+<script type="application/ld+json">{ld}</script>
+{ld_extra}
+</head>
+<body>
+<header class="site-head">
+  <div class="head-in">
+    <a class="brand" href="/"><span class="logo-mark">?</span>Party<span>Questions</span>&nbsp;Hub</a>
+    <nav>{''.join(f'<a href="{h}">{t}</a>' for t, h in NAV)}</nav>
+  </div>
+</header>
+<main>
+<div class="ad-slot leader-slot" data-slot="page-top"></div>
+"""
+
+
+SISTERS = [
+    ("PartyMint", "P", "#651FFF", "https://partymint.pages.dev", "Multiplayer party games on phones — play together in the same room"),
+    ("Playpocket", "P", "#FF1744", "https://playpocket.pages.dev", "200 free browser games for the same crowd"),
+    ("Can Dogs Eat?", "D", "#00E676", "https://can-dogs-eat.pages.dev", "Which foods are safe for dogs — instant verdicts for pet owners"),
+]
+
+
+def sisters():
+    cards = "".join(
+        f'<a class="sister-card" style="--sc:{c}" href="{u}">'
+        f'<span class="sister-mark">{m}</span><span class="sister-body"><strong>{n}</strong>'
+        f'<span>{d}</span></span><span class="sister-go">Open →</span></a>'
+        for n, m, c, u, d in SISTERS)
+    return f"""<section class="sisters">
+  <h2>Related sites</h2>
+  <div class="sister-grid">{cards}</div>
+</section>
+"""
+
+
+DIRECTORY = [('Study & Scholarships',
+  [('ScholarPath', 'https://web.scholarpath.workers.dev', 'Scholarships for Pakistani students'),
+   ('Scholarship Deadline Wire', 'https://scholarship-deadline-wire.pages.dev', 'Verified scholarship deadlines, dated'),
+   ('Test Arena', 'https://test-arena.pages.dev', 'Every type of test, every level — timed mocks'),
+   ('Result Hub', 'https://result-hub.pages.dev', 'Board notifications, past papers & study PDFs'),
+   ('Meritwala', 'https://meritwala.pages.dev', 'MDCAT merit calculator'),
+   ('GradeHisab', 'https://gradehisab.pages.dev', 'GPA & CGPA calculator'),
+   ('Typing Test Hub', 'https://typingtesthub.pages.dev', 'Typing speed test & courses'),
+   ('FundsProof', 'https://fundsproof.pages.dev', 'Proof-of-funds calculator for visas')]),
+ ('Travel & Visas',
+  [('ETA Atlas', 'https://eta-atlas.pages.dev', 'ETA, ESTA & ETIAS checker'),
+   ('Arrival Atlas', 'https://arrival-atlas.pages.dev', 'Digital arrival forms guide'),
+   ('Travel Rules Wire', 'https://travel-rules-wire.pages.dev', 'Travel rules, dated changes'),
+   ('Descent Atlas', 'https://citizenship-atlas.pages.dev', 'Citizenship by descent checker'),
+   ('Work-Abroad Finder', 'https://work-abroad-finder.pages.dev', 'Work abroad by passport & age'),
+   ('UAE Fines Hub', 'https://uae-fines-hub.pages.dev', 'UAE fines & overstay costs'),
+   ('Gulf Settlement Wire', 'https://gulf-settlement-wire.pages.dev', 'Gulf gratuity & settlement rights'),
+   ('PaperChain', 'https://paperchain.pages.dev', 'Apostille & attestation chain builder'),
+   ('CanIPackIt', 'https://canipackit.pages.dev', 'Food & customs packing checker'),
+   ('Family Rights Atlas', 'https://family-rights-atlas.pages.dev', 'Spouse & dependant rights abroad')]),
+ ('Creator Tools',
+  [('CreatorFlow', 'https://creatorsflow-ai.pages.dev', 'Free tools for YouTubers'),
+   ('SubtitleFlow', 'https://subtitleflow-ai.pages.dev', 'Subtitle tools & converters'),
+   ('Creator Money Wire', 'https://creator-money-wire.pages.dev', 'YouTube pay & policy news'),
+   ('YT Earnings', 'https://yt-earnings.pages.dev', 'YouTube money calculator'),
+   ('PriceMyDeal', 'https://pricemydeal.pages.dev', 'Brand-deal price calculator'),
+   ('CutMint', 'https://cutmint.pages.dev', 'Auto video editor in your browser'),
+   ('SoundMint', 'https://soundmint-b7t.pages.dev', 'Beat maker & voice studio'),
+   ('ToonMint', 'https://toonmint.pages.dev', 'Cartoon & animation maker'),
+   ('PhotoMint', 'https://photomint.pages.dev', 'Photo editor & ID photos'),
+   ('GuestMint', 'https://guestmint.pages.dev', 'Record podcast guests remotely'),
+   ('ClipMint', 'https://clipmint-580.pages.dev', 'Shorts clipping & captions service')]),
+ ('Money & Pakistan Tools',
+  [('PakCalc', 'https://pakcalc.pages.dev', 'Pakistan income tax calculator'),
+   ('BijliHisab', 'https://bijlihisab.pages.dev', 'Electricity bill calculator'),
+   ('PhoneHisab', 'https://phonehisab.pages.dev', 'Mobile PTA tax calculator')]),
+ ('Everyday Tools',
+  [('Data File Workbench', 'https://datafileworkbench.pages.dev', 'Convert & clean data files'),
+   ('PDF Tools Hub', 'https://pdftoolshub.pages.dev', 'PDF tools in your browser'),
+   ('Image Tools Hub', 'https://imagetoolshub-38j.pages.dev', 'Image tools in your browser'),
+   ('Text Tools Hub', 'https://texttoolshub.pages.dev', 'Word counter & text tools'),
+   ('DraftMint', 'https://draftmint.pages.dev', 'Writing tools & word finder'),
+   ('Word Solver', 'https://word-solver.pages.dev', 'Unscrambler, anagram solver & Wordle helper'),
+   ('Datemint', 'https://datemint.pages.dev', 'Age & date calculators'),
+   ('Qraftly', 'https://qraftly.pages.dev', 'QR code maker'),
+   ('PehchanPhoto', 'https://pehchanphoto.pages.dev', 'ID photo maker')]),
+ ('Fun, Food & Entertainment',
+  [('Playpocket', 'https://playpocket.pages.dev', '200 free browser games'),
+   ('Dreamland', 'https://dreamlandhd.pages.dev', 'Free legal movies & anime'),
+   ('Dreamland Audio', 'https://dreamland-audio.pages.dev', 'Free audiobooks read aloud'),
+   ('AniMint', 'https://animint.pages.dev', 'Anime charts, seasons & manga'),
+   ('Anime Watch-Order Wire', 'https://anime-watch-order-wire.pages.dev', 'Anime watch orders & filler skips'),
+   ('Mehndi Studio', 'https://mehndi-studio.pages.dev', 'Mehndi designs for every occasion'),
+   ('Can Dogs Eat?', 'https://can-dogs-eat.pages.dev', 'Which foods are safe for dogs — instant verdicts'),
+   ('CookTimes', 'https://cooking-times.pages.dev', 'Cooking times & temperatures, answered instantly'),
+   ('Party Questions Hub', 'https://party-questions.pages.dev', 'Clean party question games — every deck labelled & family-safe'),
+   ('Whirlpop', 'https://whirlpop.pages.dev', 'Spin wheel & name picker'),
+   ('PartyMint', 'https://partymint.pages.dev', 'Multiplayer party games on phones')]),
+ ('Hub', [('WebMint', 'https://webmintpk.pages.dev', 'All our sites in one hub')])]
+
+
+def directory():
+    def esc(s):
+        return s.replace("&", "&amp;")
+    groups = ""
+    for gname, entries in DIRECTORY:
+        links = "".join(
+            f'<li><a href="{u}"><strong>{esc(n)}</strong> — {esc(l)}</a></li>'
+            for n, u, l in entries)
+        groups += f'<div class="fleet-group"><h3>{esc(gname)}</h3><ul>{links}</ul></div>'
+    return ('<section class="fleet-dir" id="all-our-websites">\n'
+            '  <h2>All our websites</h2>\n'
+            '  <p class="small">Every free tool and guide in the WebMint fleet — one family, no sign-ups.</p>\n'
+            f'  <div class="fleet-grid">{groups}</div>\n'
+            '</section>\n')
+
+
+def foot(extra_scripts=""):
+    # Smartlink: when this site's Adsterra Smartlink key exists, add the labelled
+    # "Sponsored" footer link here (fleet pattern — see assets/js/ads.js config).
+    return f"""<div class="ad-slot" data-slot="page-bottom"></div>
+</main>
+{sisters()}
+<footer class="site-foot">
+  <div class="site-foot-in">
+  <p><strong>Party Questions Hub</strong> — {TOTAL_CARDS} clean question cards in {N_DECKS} decks. Every deck is age-labelled and checked clean: no adult, dating or drinking content, anywhere, ever.</p>
+  <p class="foot-note">All questions and dares were written for this site and checked {CHECKED}. Dares are safe, in-the-room actions — and the Pass button always wins: nobody has to play a card they are not comfortable with.</p>
+  <p class="small"><a href="/about/">About &amp; our clean promise</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a></p>
+  </div>
+</footer>
+<script src="/assets/js/ads.js" defer></script>
+{extra_scripts}
+</body>
+</html>
+"""
+
+
+def breadcrumb_ld(title, path):
+    label = title.split(" — ")[0].split(" | ")[0]
+    data = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+            "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Party Questions Hub", "item": BASE + "/"},
+                {"@type": "ListItem", "position": 2, "name": label, "item": BASE + path}]}
+    return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
+
+
+def page(title, desc, path, body, ld_extra="", scripts=""):
+    if path != "/":
+        ld_extra = ld_extra + breadcrumb_ld(title, path)
+    return head(title, desc, path, ld_extra) + body + (directory() if path == "/" else "") + foot(scripts)
+
+
+def faq_ld(faqs):
+    data = {"@context": "https://schema.org", "@type": "FAQPage",
+            "mainEntity": [{"@type": "Question", "name": q,
+                            "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]}
+    return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
+
+
+def faq_html(faqs):
+    return "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faqs)
+
+
+def app_ld(name, path):
+    data = {"@context": "https://schema.org", "@type": "WebApplication",
+            "name": name, "url": BASE + path, "applicationCategory": "GameApplication",
+            "operatingSystem": "Any (browser)", "isAccessibleForFree": True,
+            "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
+    return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
+
+
+def esc(s):
+    return s.replace("&", "&amp;").replace("<", "&lt;")
+
+
+# ------------------------------------------------------------ deck pages
+def deck_card(d):
+    total = deck_total(d)
+    return (f'<a class="card" href="/{d["slug"]}/">'
+            f'<span class="card-title">{esc(d["name"])}</span>'
+            f'<span class="chip-row"><span class="chip">{esc(d["ages"])}</span>'
+            f'<span class="chip chip-count">{total} cards</span>'
+            f'<span class="chip chip-players">{esc(d["players"])}</span></span>'
+            f'<span class="card-ex">{esc(d["blurb"])}</span>'
+            f'<span class="card-go">Play this deck →</span></a>')
+
+
+def play_box(d):
+    total = deck_total(d)
+    data = {"piles": d["piles"], "pileLabel": PILE_LABEL.get(d["kind"], "Question")}
+    data_json = json.dumps(data).replace("</", "<\\/")
+    if d["kind"] == "tod":
+        first = "Choose Truth or Dare to draw your first card."
+        buttons = ('<button type="button" class="btn" data-draw="truth">Truth</button>'
+                   '<button type="button" class="btn" data-draw="dare">Dare</button>')
+        counter = f'Truth 0/{len(d["piles"]["truth"])} · Dare 0/{len(d["piles"]["dare"])}'
+        kind0 = ""
+    else:
+        first = "Tap “Next card” to draw the first question."
+        buttons = '<button type="button" class="btn" data-draw="main">Next card</button>'
+        counter = f"Card 0 of {total}"
+        kind0 = PILE_LABEL[d["kind"]]
+    return f"""<section class="play-box" data-playbox>
+  <div class="play-top">
+    <span class="chip chip-big">{esc(d["ages"])}</span>
+    <span class="counter" data-counter>{counter}</span>
+  </div>
+  <div class="stage-card">
+    <span class="card-kind" data-card-kind>{kind0}</span>
+    <p class="card-text" data-card>{first}</p>
+  </div>
+  <div class="play-controls">
+    {buttons}
+    <button type="button" class="btn ghost" data-pass>Pass</button>
+    <button type="button" class="btn ghost" data-shuffle>Shuffle</button>
+    <button type="button" class="btn ghost" data-fullscreen>Fullscreen</button>
+    <a class="btn ghost" href="/{d["slug"]}/print/">Print this deck</a>
+  </div>
+  <p class="small">Keyboard: Space or → draws the next card. Everything runs on this page — no reloads, no account, nothing leaves your device.</p>
+</section>
+<script type="application/json" id="deck-data">{data_json}</script>"""
+
+
+def question_list(d):
+    if d["kind"] == "tod":
+        parts = []
+        for pile, label in (("truth", "Truth questions"), ("dare", "Dares")):
+            items = "".join(f"<li>{esc(q)}</li>" for q in d["piles"][pile])
+            parts.append(f'<h3>{label} ({len(d["piles"][pile])})</h3><ol class="qlist">{items}</ol>')
+        return "".join(parts)
+    items = "".join(f"<li>{esc(q)}</li>" for q in d["piles"]["main"])
+    return f'<ol class="qlist">{items}</ol>'
+
+
+def deck_page(d):
+    slug = d["slug"]
+    path = f"/{slug}/"
+    total = deck_total(d)
+    steps = "".join(
+        f'<div class="step"><strong>{esc(t)}</strong>{esc(x)}</div>' for t, x in HOW_TO[d["kind"]])
+    rel = [o for o in DECKS if o["slug"] != slug]
+    rel = sorted(rel, key=lambda o: 0 if o["kind"] == d["kind"] else 1)[:3]
+    rel_cards = "".join(deck_card(o) for o in rel)
+    body = f"""
+<section class="hero">
+  <p class="kicker">{esc(KIND_NAME[d["kind"]])}</p>
+  <h1>{esc(d["title"])}</h1>
+  <p class="lede">{esc(d["blurb"])}</p>
+  <p class="chip-row">
+    <span class="chip chip-big">{esc(d["ages"])}</span>
+    <span class="chip chip-big">{total} cards</span>
+    <span class="chip chip-big">{esc(d["players"])}</span>
+    <span class="chip chip-big chip-clean">100% clean — checked {CHECKED}</span>
+  </p>
+</section>
+{play_box(d)}
+<section>
+  <h2>How to play</h2>
+  <div class="steps">{steps}</div>
+</section>
+<section>
+  <h2>Every card in this deck</h2>
+  <p>All {total} cards, in the open — this is the same deck the game above draws from, so you can check every single card before you hand it to a child, a class or a team. That is the difference between this site and a random list.</p>
+  {question_list(d)}
+</section>
+<section>
+  <h2>Questions about this deck</h2>
+  {faq_html(d["faqs"])}
+</section>
+<section>
+  <h2>More decks</h2>
+  <div class="cards">{rel_cards}</div>
+</section>
+"""
+    return page(f'{d["title"]} — Party Questions Hub', d["desc"], path, body,
+                faq_ld(d["faqs"]) + app_ld(d["name"], path),
+                '<script src="/assets/js/deck.js" defer></script>')
+
+
+def print_page(d):
+    slug = d["slug"]
+    path = f"/{slug}/print/"
+    blocks = []
+    if d["kind"] == "tod":
+        for pile, label in (("truth", "TRUTH"), ("dare", "DARE")):
+            cards = "".join(
+                f'<div class="print-card"><span class="pc-kind">{label}</span><p>{esc(q)}</p></div>'
+                for q in d["piles"][pile])
+            blocks.append(f'<h2>{label.title()} cards ({len(d["piles"][pile])})</h2><div class="print-grid">{cards}</div>')
+    else:
+        label = {"wyr": "WOULD YOU RATHER", "ice": "ICEBREAKER", "nhie": "NEVER HAVE I EVER"}[d["kind"]]
+        cards = "".join(
+            f'<div class="print-card"><span class="pc-kind">{label}</span><p>{esc(q)}</p></div>'
+            for q in d["piles"]["main"])
+        blocks.append(f'<div class="print-grid">{cards}</div>')
+    body = f"""
+<section class="hero">
+  <p class="kicker">Printable deck · {esc(d["ages"])}</p>
+  <h1>{esc(d["name"])} — <span>printable cards</span></h1>
+  <p class="lede">All {deck_total(d)} cards from the {esc(d["name"])} deck, laid out to print and cut out. Free for home, classroom and workplace use.</p>
+  <p class="no-print"><button type="button" class="btn" onclick="window.print()">Print these cards</button>
+  <a class="btn ghost" href="/{slug}/">Play online instead</a></p>
+</section>
+{''.join(blocks)}
+<p class="small">Party Questions Hub — {esc(d["name"])} · {esc(d["ages"])} · 100% clean. Print a set for the classroom, the office party or the family game night.</p>
+"""
+    return page(f'{d["name"]} — Printable Cards — Party Questions Hub',
+                f"Print all {deck_total(d)} cards from the {d['name']} deck ({d['ages']}). Free printable question cards for home, classroom and workplace use.",
+                path, body)
+
+
+# ------------------------------------------------------------ home / static
+HOME_FAQS = [
+    ("What is Party Questions Hub?",
+     f"One site with {TOTAL_CARDS} party question cards in {N_DECKS} decks: Would You Rather, Truth or Dare, icebreakers and Never Have I Ever. Each deck is a tap-to-play card game on its page — not a list to scroll — and every deck is also printable."),
+    ("Are the questions really clean?",
+     "Yes, and it is the reason this site exists. Most question lists online mix adult, dating and drinking content into 'family' lists. Here, every card was written in-house for kids, families, friends or workplaces, every deck carries an age or work-safe label, and the whole bank passes a banned-content check before it is published. There are no adult decks on this site at all."),
+    ("Do I need an account or an app?",
+     "No. Every deck runs in the browser on its page — tap, draw, play. Nothing to install, nothing to sign up for, and the game sends nothing anywhere."),
+    ("Can I print the decks?",
+     "Yes. Every deck page has a Print button that opens a printable sheet of all its cards as cut-outs — free for home, classroom and workplace use. Teachers and team leaders: print a set and keep it in a drawer."),
+    ("How many questions are there in total?",
+     f"{TOTAL_CARDS} cards across {N_DECKS} decks, and every single one is listed openly on its deck page — you can read the whole deck before anyone plays it."),
+    ("Is Party Questions Hub free?",
+     "Yes, completely — playing and printing are free."),
+]
+
+
+def home_page():
+    wyr = "".join(deck_card(d) for d in DECKS if d["kind"] == "wyr")
+    tod = "".join(deck_card(d) for d in DECKS if d["kind"] == "tod")
+    more = "".join(deck_card(d) for d in DECKS if d["kind"] in ("ice", "nhie"))
+    items_ld = {"@context": "https://schema.org", "@type": "ItemList",
+                "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": d["name"],
+                                     "url": BASE + "/" + d["slug"] + "/"} for i, d in enumerate(DECKS)]}
+    body = f"""
+<section class="hero">
+  <p class="kicker">Clean party question games</p>
+  <h1>Party questions you can hand to <span>anyone</span></h1>
+  <p class="lede">{TOTAL_CARDS} cards in {N_DECKS} tap-to-play decks — Would You Rather, Truth or Dare, icebreakers and Never Have I Ever — written for kids, families, friends and workplaces. Every deck is age-labelled and checked clean. No adult content, no dating decks, no drinking games. Not here, not anywhere on this site.</p>
+  <p><a class="btn" href="/would-you-rather-kids/">Start with Would You Rather — Kids</a>
+  <a class="btn ghost" href="/truth-or-dare-friends/">Truth or Dare — Friends</a></p>
+</section>
+<section class="promise">
+  <h2>The clean promise</h2>
+  <div class="steps">
+    <div class="step"><strong>Written clean, on purpose</strong>Every card on this site was written in-house for a labelled audience — Ages 6+, Family, Ages 10+ or Work-safe.</div>
+    <div class="step"><strong>Checked, not hoped</strong>The full card bank passes a banned-content check (alcohol, dating, romance, gambling, risky dares) before anything is published.</div>
+    <div class="step"><strong>Read before you play</strong>Every deck page lists all of its cards in the open. Check the whole deck before a child, a class or a team sees a single card.</div>
+    <div class="step"><strong>Pass always wins</strong>Every game has a Pass button, and the house rule is printed on every page: nobody has to play a card they are not comfortable with.</div>
+  </div>
+</section>
+<section>
+  <h2>Would You Rather decks</h2>
+  <div class="cards">{wyr}</div>
+</section>
+<section>
+  <h2>Truth or Dare decks — the clean kind</h2>
+  <div class="cards">{tod}</div>
+</section>
+<section>
+  <h2>Icebreakers &amp; Never Have I Ever</h2>
+  <div class="cards">{more}</div>
+</section>
+<section>
+  <h2>How it works</h2>
+  <div class="steps">
+    <div class="step"><strong>1. Pick a deck</strong>Choose by audience — kids, family, friends or work. The label on the deck is a promise about every card inside it.</div>
+    <div class="step"><strong>2. Tap to draw</strong>The deck is already shuffled on the page. Tap the button, read the card aloud, play it. Space bar works too.</div>
+    <div class="step"><strong>3. Pass freely</strong>Any player can pass any card, no questions asked. Shuffle any time to start the deck over.</div>
+    <div class="step"><strong>4. Or print it</strong>Every deck has a free printable version — cut-out cards for classrooms, office parties and game nights.</div>
+  </div>
+</section>
+<section>
+  <h2>Questions</h2>
+  {faq_html(HOME_FAQS)}
+</section>
+"""
+    return page("Party Questions Hub — Clean Would You Rather, Truth or Dare & Icebreakers",
+                f"{TOTAL_CARDS} clean party question cards in {N_DECKS} tap-to-play decks: Would You Rather, Truth or Dare, icebreakers and Never Have I Ever for kids, families, friends and work. Every deck age-labelled, checked clean, and printable.",
+                "/", body, faq_ld(HOME_FAQS) + app_ld("Party Questions Hub", "/") +
+                '<script type="application/ld+json">' + json.dumps(items_ld) + '</script>')
+
+
+def about_page():
+    body = f"""
+<section class="hero"><h1>About <span>Party Questions Hub</span></h1></section>
+<section>
+<p>Party Questions Hub exists because of a familiar moment: you search for party questions, open a
+“family” list, and three questions in there is one you would never read aloud in front of your kids,
+your class or your boss. The big question sites are built for clicks, and adult content is what
+clicks — so it leaks into everything.</p>
+<h2>What we do differently</h2>
+<ul class="notes">
+<li><strong>Every card is written here.</strong> All {TOTAL_CARDS} cards across {N_DECKS} decks were written for this site, for a named audience: Ages 6+, Family (all ages), Ages 10+, or Work-safe.</li>
+<li><strong>Every deck is labelled.</strong> The label is on the deck card, on the play screen and on the printable sheet — so the promise travels with the cards.</li>
+<li><strong>The bank is machine-checked.</strong> Before publication, the whole card bank is scanned for a banned list — alcohol and drinking-game terms, dating and romance, gambling, weapons, and the vocabulary of risky or embarrassing dares. The scan must return zero hits. (Last checked {CHECKED}: zero.)</li>
+<li><strong>Dares are a genre of their own here.</strong> A dare on this site is a safe, silly action you can do in the room you are sitting in — impressions, dances, drawings, kind acts. Never anything risky, painful, humiliating or about contacting anyone.</li>
+<li><strong>Everything is in the open.</strong> Each deck page lists every card it contains. No surprises mid-game, ever.</li>
+<li><strong>Pass always wins.</strong> Every game has a Pass button and the rule is printed on the page: nobody has to play a card they are not comfortable with.</li>
+</ul>
+<h2>What this site will never publish</h2>
+<p>Adult or “spicy” decks, couples and dating decks, drinking games, dares that involve leaving the
+room, contacting strangers, eating anything unusual, or doing anything risky or embarrassing. If a
+deck cannot be read aloud in a classroom, it does not belong here.</p>
+<h2>Printing</h2>
+<p>Every deck has a free printable version, offered for home, classroom and workplace use. Print a
+set, cut the cards out, keep them in a drawer for the next party, lesson or team session.</p>
+<p class="small">Card bank checked {CHECKED}.</p>
+</section>"""
+    return page("About Party Questions Hub — The Clean Promise",
+                "Why Party Questions Hub exists: party question decks written clean for kids, families, friends and work — age-labelled, machine-checked, fully listed, and printable.",
+                "/about/", body)
+
+
+def privacy_page():
+    body = """
+<section class="hero"><h1>Privacy</h1></section>
+<section>
+<p>Every game on Party Questions Hub runs entirely in your browser. The decks live in the page,
+the shuffle happens on your device, and no answer, score or card history is sent to a server,
+logged, or shared. There is no account and we ask for no personal details. This site shows ads
+served by Adsterra; ad partners may use cookies to show and measure ads.</p>
+</section>"""
+    return page("Privacy — Party Questions Hub",
+                "Party Questions Hub's games run in your browser. Nothing you do in a game is sent anywhere, and there is no account.",
+                "/privacy/", body)
+
+
+def not_found():
+    return head("Page not found — Party Questions Hub", "That page is not here.", "/404.html", noindex=True) + """
+<section class="hero"><h1>404 — <span>that card is not in the deck</span></h1>
+<p class="lede">The page does not exist, but the decks do:</p>
+<p><a class="btn" href="/">See all decks</a></p></section>""" + foot()
+
+
+PAGES = {}
+PAGES["index.html"] = home_page()
+for _d in DECKS:
+    PAGES[f'{_d["slug"]}/index.html'] = deck_page(_d)
+    PAGES[f'{_d["slug"]}/print/index.html'] = print_page(_d)
+PAGES["about/index.html"] = about_page()
+PAGES["privacy/index.html"] = privacy_page()
+PAGES["404.html"] = not_found()
+
+
+def build():
+    import re
+    _titles = {}
+    for _rel, _h in PAGES.items():
+        _m = re.search(r"<title>(.*?)</title>", _h)
+        _titles[_rel] = _m.group(1) if _m else _rel
+    _order = [_r for _r in PAGES if _r not in ("index.html", "404.html")]
+    for rel, html in PAGES.items():
+        if rel not in ("index.html", "404.html") and "Related pages" not in html and "More decks" not in html:
+            _idx = _order.index(rel)
+            _picks = [_order[(_idx + _k) % len(_order)] for _k in range(1, len(_order))][:5]
+            _links = "".join(
+                f'<li><a href="/{_pp.replace("index.html", "")}">{_titles[_pp].split(" — ")[0].split(" | ")[0]}</a></li>'
+                for _pp in _picks)
+            _block = f'<section><h2>Related pages</h2><ul class="notes">{_links}</ul></section>\n'
+            html = html.replace('<div class="ad-slot" data-slot="page-bottom"></div>',
+                                _block + '<div class="ad-slot" data-slot="page-bottom"></div>', 1)
+        path = os.path.join(ROOT, rel)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(html)
+    urls = [BASE + ("/" if rel == "index.html" else "/" + rel.replace("index.html", "")) for rel in PAGES if rel != "404.html"]
+    sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    sm += [f"<url><loc>{u}</loc></url>" for u in sorted(urls)]
+    sm.append("</urlset>")
+    with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
+        f.write("\n".join(sm) + "\n")
+    with open(os.path.join(ROOT, "robots.txt"), "w", encoding="utf-8") as f:
+        f.write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
+    with open(os.path.join(ROOT, INDEXNOW_KEY + ".txt"), "w", encoding="utf-8") as f:
+        f.write(INDEXNOW_KEY + "\n")
+    manifest = {"name": "Party Questions Hub", "short_name": "Party Questions", "start_url": "/",
+                "display": "standalone", "background_color": "#ffffff", "theme_color": "#E91E63",
+                "icons": [{"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
+                          {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"}]}
+    with open(os.path.join(ROOT, "site.webmanifest"), "w", encoding="utf-8") as f:
+        json.dump(manifest, f, indent=1)
+    print(f"Party Questions Hub built: {len(PAGES)} pages (incl. 404), {N_DECKS} decks, {TOTAL_CARDS} cards")
+
+
+if __name__ == "__main__":
+    build()

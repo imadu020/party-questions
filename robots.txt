@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://party-questions.pages.dev/sitemap.xml
