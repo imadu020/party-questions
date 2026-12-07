@@ -78,6 +78,10 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
+<meta name="theme-color" content="#E91E63">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-48.png" sizes="48x48" type="image/png">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -92,7 +96,7 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <body>
 <header class="site-head">
   <div class="head-in">
-    <a class="brand" href="/"><span class="logo-mark">?</span>Party<span>Questions</span>&nbsp;Hub</a>
+    <a class="brand" href="/"><img class="logo-mark" src="/assets/img/logo.svg" alt="" width="38" height="38">Party<span>Questions</span>&nbsp;Hub</a>
     <nav>{''.join(f'<a href="{h}">{t}</a>' for t, h in NAV)}</nav>
   </div>
 </header>

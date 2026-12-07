@@ -26,10 +26,10 @@ def make_og():
     d = ImageDraw.Draw(img)
     d.rectangle([0, 0, 1200, 26], fill=ACCENT)
     d.rectangle([0, 604, 1200, 630], fill=ACCENT)
-    # logo block
-    d.rounded_rectangle([70, 70, 190, 190], radius=26, fill=ACCENT)
-    f_logo = font(84)
-    d.text((130, 128), "?", font=f_logo, fill=WHITE, anchor="mm")
+    # logo block — the real speech-bubble mark (assets/img/logo.svg, rendered to icon-512.png)
+    mark = Image.open(os.path.join(ROOT, "icon-512.png")).convert("RGBA")
+    mark.thumbnail((120, 120))
+    img.paste(mark, (70, 70), mark)
     d.text((215, 105), "Party Questions Hub", font=font(64), fill=INK)
     d.text((218, 168), "Clean question games for kids, families & work", font=font(33), fill=DARK)
     d.text((70, 268), "Would You Rather? Truth or Dare?", font=font(52), fill=INK)
@@ -56,17 +56,10 @@ def make_icon(size, path):
 
 
 if __name__ == "__main__":
+    # Icons are NOT made here any more: they are rendered from the drawn
+    # speech-bubble mark in assets/img/logo.svg via the fleet tool
+    #   python3 ~/workspace/product-hunt-launch/logo-programme/render_icons.py assets/img/logo.svg .
+    # (favicon-16/32/48.png, apple-touch-icon.png, icon-192/512.png, favicon.ico;
+    #  assets/img/favicon.svg is a copy of logo.svg.) This script only makes og.png,
+    #  which pastes icon-512.png, so run the icon render first.
     make_og()
-    make_icon(16, "favicon-16.png")
-    make_icon(32, "favicon-32.png")
-    make_icon(180, "apple-touch-icon.png")
-    make_icon(192, "icon-192.png")
-    make_icon(512, "icon-512.png")
-    # svg favicon source (fleet pattern: a simple letter tile)
-    svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-           '<rect width="64" height="64" rx="13" fill="#E91E63"/>'
-           '<text x="32" y="45" font-family="Arial, sans-serif" font-size="36" '
-           'font-weight="bold" fill="#ffffff" text-anchor="middle">?</text></svg>')
-    with open(os.path.join(ROOT, "assets", "img", "favicon.svg"), "w") as fh:
-        fh.write(svg)
-    print("favicon.svg written")
