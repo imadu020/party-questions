@@ -50,7 +50,24 @@ HOW_TO = {
 
 NAV = [("Would You Rather", "/would-you-rather-kids/"), ("Truth or Dare", "/truth-or-dare-kids/"),
        ("For Work", "/truth-or-dare-work/"), ("Icebreakers", "/icebreaker-questions/"),
-       ("Never Have I Ever", "/never-have-i-ever-family/"), ("My Party Kit", "/my-party-kit/")]
+       ("Never Have I Ever", "/never-have-i-ever-family/"), ("Printable Cards", "/printable-party-question-cards/"),
+       ("How to Play", "/how-to-play-party-question-games/"), ("My Party Kit", "/my-party-kit/")]
+
+# Query-led titles for the print sheets (what people actually search for),
+# instead of the deck's internal name.
+PRINT_TITLE = {
+    "would-you-rather-kids": "Printable Would You Rather Questions for Kids",
+    "would-you-rather-family": "Printable Would You Rather Questions for Families",
+    "would-you-rather-funny": "Printable Funny Would You Rather Questions",
+    "would-you-rather-hard": "Printable Hard Would You Rather Questions",
+    "would-you-rather-work": "Printable Would You Rather Questions for Work",
+    "truth-or-dare-kids": "Printable Truth or Dare Questions for Kids",
+    "truth-or-dare-family": "Printable Truth or Dare Cards for Families",
+    "truth-or-dare-friends": "Printable Truth or Dare Cards for Friends",
+    "truth-or-dare-work": "Printable Truth or Dare Cards for Work",
+    "icebreaker-questions": "Printable Icebreaker Questions for Work & Class",
+    "never-have-i-ever-family": "Printable Never Have I Ever Cards for Families",
+}
 
 
 def head(title, desc, path, ld_extra="", noindex=False):
@@ -74,10 +91,16 @@ def head(title, desc, path, ld_extra="", noindex=False):
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:url" content="{url}">
+<meta property="og:locale" content="en_US">
 <meta property="og:image" content="{BASE}/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Party Questions Hub — clean Would You Rather, Truth or Dare, icebreaker and Never Have I Ever decks">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{title}">
 <meta name="twitter:description" content="{desc}">
+<meta name="twitter:image" content="{BASE}/assets/og.png">
+<meta name="twitter:image:alt" content="Party Questions Hub — clean party question decks for kids, families, friends and work">
 <meta name="theme-color" content="#E91E63">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -214,7 +237,7 @@ def foot(extra_scripts=""):
   <div class="site-foot-in">
   <p><strong>Party Questions Hub</strong> — {TOTAL_CARDS} clean question cards in {N_DECKS} decks. Every deck is age-labelled and checked clean: no adult, dating or drinking content, anywhere, ever.</p>
   <p class="foot-note">All questions and dares were written for this site and checked {CHECKED}. Dares are safe, in-the-room actions — and the Pass button always wins: nobody has to play a card they are not comfortable with.</p>
-  <p class="small"><a href="/about/">About &amp; our clean promise</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a></p>
+  <p class="small"><a href="/printable-party-question-cards/">Printable party question cards</a> · <a href="/how-to-play-party-question-games/">How to play party question games</a> · <a href="/about/">About &amp; our clean promise</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a></p>
   </div>
 </footer>
 <script src="/assets/js/ads.js" defer></script>
@@ -224,18 +247,32 @@ def foot(extra_scripts=""):
 """
 
 
-def breadcrumb_ld(title, path):
-    label = title.split(" — ")[0].split(" | ")[0]
+def breadcrumb_ld(crumbs):
     data = {"@context": "https://schema.org", "@type": "BreadcrumbList",
             "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "Party Questions Hub", "item": BASE + "/"},
-                {"@type": "ListItem", "position": 2, "name": label, "item": BASE + path}]}
+                {"@type": "ListItem", "position": i + 1, "name": name, "item": BASE + p}
+                for i, (name, p) in enumerate(crumbs)]}
     return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
 
 
-def page(title, desc, path, body, ld_extra="", scripts=""):
+def breadcrumb_html(crumbs):
+    parts = []
+    for i, (name, p) in enumerate(crumbs):
+        if i == len(crumbs) - 1:
+            parts.append(f'<span aria-current="page">{esc(name)}</span>')
+        else:
+            parts.append(f'<a href="{p}">{esc(name)}</a>')
+    return ('<nav class="breadcrumbs no-print" aria-label="Breadcrumb">'
+            + ' <span aria-hidden="true">›</span> '.join(parts) + '</nav>\n')
+
+
+def page(title, desc, path, body, ld_extra="", scripts="", crumbs=None):
     if path != "/":
-        ld_extra = ld_extra + breadcrumb_ld(title, path)
+        if crumbs is None:
+            crumbs = [("Party Questions Hub", "/"),
+                      (title.split(" — ")[0].split(" | ")[0], path)]
+        ld_extra = ld_extra + breadcrumb_ld(crumbs)
+        body = breadcrumb_html(crumbs) + body
     return head(title, desc, path, ld_extra) + body + (directory() if path == "/" else "") + foot(scripts)
 
 
@@ -250,11 +287,13 @@ def faq_html(faqs):
     return "".join(f"<h3>{q}</h3><p>{a}</p>" for q, a in faqs)
 
 
-def app_ld(name, path):
+def app_ld(name, path, desc=""):
     data = {"@context": "https://schema.org", "@type": "WebApplication",
             "name": name, "url": BASE + path, "applicationCategory": "GameApplication",
             "operatingSystem": "Any (browser)", "isAccessibleForFree": True,
             "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}
+    if desc:
+        data["description"] = desc
     return '<script type="application/ld+json">' + json.dumps(data) + '</script>'
 
 
@@ -380,7 +419,13 @@ def deck_page(d):
     steps = "".join(
         f'<div class="step"><strong>{esc(t)}</strong>{esc(x)}</div>' for t, x in HOW_TO[d["kind"]])
     rel = [o for o in DECKS if o["slug"] != slug]
-    rel = sorted(rel, key=lambda o: 0 if o["kind"] == d["kind"] else 1)[:3]
+    # Related = same game first, then same audience (a kids' deck should
+    # also surface the other kids' deck, not only its own game family).
+    def _rel_score(o):
+        same_kind = 2 if o["kind"] == d["kind"] else 0
+        overlap = len(set(AUDIENCE[o["slug"]].split()) & set(AUDIENCE[slug].split()))
+        return -(same_kind + overlap)
+    rel = sorted(rel, key=_rel_score)[:3]
     rel_cards = "".join(deck_card(o) for o in rel)
     body = f"""
 <section class="hero">
@@ -398,18 +443,19 @@ def deck_page(d):
 <div class="ad-slot" data-slot="deck-after-play"></div>
 <section>
   <p class="eyebrow">How to play</p>
-  <h2>How to play</h2>
+  <h2>How to play {esc(KIND_NAME[d["kind"]])}</h2>
   <div class="steps">{steps}</div>
+  <p class="small">New to party question games? Read the <a href="/how-to-play-party-question-games/">full rules for all four games</a>, or <a href="/printable-party-question-cards/">print this deck as cut-out cards</a> instead of passing a phone around.</p>
 </section>
 <section>
   <p class="eyebrow">Full deck</p>
-  <h2>Every card in this deck</h2>
+  <h2>All {total} {esc(d["title"].replace(" (Clean)", ""))} cards</h2>
   <p>All {total} cards, in the open — this is the same deck the game above draws from, so you can check every single card before you hand it to a child, a class or a team. That is the difference between this site and a random list.</p>
   {question_list(d)}
 </section>
 <section>
   <p class="eyebrow">Good to know</p>
-  <h2>Questions about this deck</h2>
+  <h2>{esc(d["title"].replace(" (Clean)", ""))} — common questions</h2>
   {faq_html(d["faqs"])}
 </section>
 <section>
@@ -424,8 +470,9 @@ def deck_page(d):
     if len(_t) > 60:
         _t = d["title"]
     return page(_t, d["desc"], path, body,
-                faq_ld(d["faqs"]) + app_ld(d["name"], path),
-                '<script src="/assets/js/extras.js" defer></script><script src="/assets/js/deck.js" defer></script>')
+                faq_ld(d["faqs"]) + app_ld(d["name"], path, d["desc"]),
+                '<script src="/assets/js/extras.js" defer></script><script src="/assets/js/deck.js" defer></script>',
+                crumbs=[("Party Questions Hub", "/"), (d["title"].replace(" (Clean)", ""), path)])
 
 
 def print_page(d):
@@ -446,9 +493,9 @@ def print_page(d):
         blocks.append(f'<div class="print-grid">{cards}</div>')
     body = f"""
 <section class="hero">
-  <p class="kicker">Printable deck · {esc(d["ages"])}</p>
-  <h1>{esc(d["name"])} — <span>printable cards</span></h1>
-  <p class="lede">All {deck_total(d)} cards from the {esc(d["name"])} deck, laid out to print and cut out. Free for home, classroom and workplace use.</p>
+  <p class="kicker">Printable deck · {esc(d["ages"])} · {deck_total(d)} cards</p>
+  <h1>{esc(PRINT_TITLE[slug])}</h1>
+  <p class="lede">All {deck_total(d)} cards from the {esc(d["name"])} deck ({esc(d["ages"])}), laid out to print and cut out. Free for home, classroom and workplace use — print on plain paper or card, cut along the borders, and shuffle.</p>
   <p class="no-print"><button type="button" class="btn" onclick="window.print()">Print these cards</button>
   <a class="btn ghost" href="/{slug}/">Play online instead</a></p>
 </section>
@@ -457,7 +504,10 @@ def print_page(d):
 """
     _pd = f"Print all {deck_total(d)} cards from the {d['name']} deck ({d['ages']}) as free cut-out question cards for home, classroom, parties and workplace use."
     assert 140 <= len(_pd) <= 160, (len(_pd), _pd)
-    return page(f'{d["name"]} — Printable Cards', _pd, path, body)
+    return page(PRINT_TITLE[slug], _pd, path, body,
+                crumbs=[("Party Questions Hub", "/"),
+                        (d["title"].replace(" (Clean)", ""), f"/{slug}/"),
+                        ("Printable cards", path)])
 
 
 # ------------------------------------------------------------ home / static
@@ -505,12 +555,14 @@ def home_page():
     </div>
   </div>"""
     items_ld = {"@context": "https://schema.org", "@type": "ItemList",
+                "name": f"Clean party question decks — {TOTAL_CARDS} cards in {N_DECKS} decks",
+                "numberOfItems": N_DECKS,
                 "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": d["name"],
                                      "url": BASE + "/" + d["slug"] + "/"} for i, d in enumerate(DECKS)]}
     body = f"""
 <section class="hero hero-home on-deep">
   <p class="eyebrow">Clean party question games</p>
-  <h1>Start a clean party game in <span>one tap.</span></h1>
+  <h1>Clean party questions for <span>kids, families &amp; work.</span></h1>
   <p class="lede">{TOTAL_CARDS} cards in {N_DECKS} tap-to-play decks — Would You Rather, Truth or Dare, icebreakers and Never Have I Ever — written for kids, families, friends and workplaces. Every deck is age-labelled and checked clean before it is published.</p>
   <p class="hero-ctas"><a class="btn" href="#quick-play">Play now — one tap, no sign-up</a>
   <a class="btn ghost" href="/my-party-kit/">Build My Party Kit</a></p>
@@ -575,6 +627,14 @@ def home_page():
     <div class="step"><strong>4. Or print your kit</strong>Print your mixed deck as cut-out cards, free for home, classroom and workplace use.</div>
   </div>
   <p><a class="btn" href="/my-party-kit/">Open My Party Kit</a></p>
+</section>
+<section class="band">
+  <p class="eyebrow">Print or learn the rules</p>
+  <h2>Printable cards &amp; how to play</h2>
+  <div class="steps">
+    <div class="step"><strong><a href="/printable-party-question-cards/">Printable party question cards</a></strong>Every one of the {N_DECKS} decks as a free cut-out sheet — all {TOTAL_CARDS} cards, with the age label on the sheet. Print a set for the classroom drawer, the office party or family game night.</div>
+    <div class="step"><strong><a href="/how-to-play-party-question-games/">How to play party question games</a></strong>Simple rules for Would You Rather, Truth or Dare, icebreaker questions and Never Have I Ever — player counts, the pass rule, and which deck fits which crowd.</div>
+  </div>
 </section>
 <section class="band">
   <p class="eyebrow">How it works</p>
@@ -704,6 +764,130 @@ def kit_page():
                 '<script src="/assets/js/extras.js" defer></script><script src="/assets/js/kit.js" defer></script>')
 
 
+PRINTABLE_FAQS = [
+    ("Are the printable party question cards really free?",
+     f"Yes. All {N_DECKS} decks — {TOTAL_CARDS} cards in total — print free from your browser for home, classroom and workplace use. There is no sign-up, no download to install and no watermark on the cards."),
+    ("What paper should I print the cards on?",
+     "Plain paper works fine. Card stock or a sheet of thicker paper lasts longer if the set will be shuffled every week, and laminating a classroom set makes it wipe-clean. Print in colour if you can; the cards still read clearly in black and white."),
+    ("Can I print only some of the cards?",
+     "Yes. Every deck page lists all of its cards in the open, so you can check the whole deck first. To print a smaller set, build a mixed deck on the My Party Kit page and print exactly the cards in your kit."),
+    ("Which printable deck is right for my group?",
+     "Match the label to the crowd: Ages 6+ decks for young children, Family decks for mixed ages together, Ages 10+ for older children and friends, and Work-safe decks for meetings and office parties. The label is printed on each sheet."),
+]
+
+HOWTO_FAQS = [
+    ("How many players do you need for party question games?",
+     "Two is enough for Would You Rather and icebreaker questions. Truth or Dare and Never Have I Ever work best with three or more, and every game here still works with a whole classroom or team taking turns."),
+    ("What is the pass rule?",
+     "Any player can pass any card, at any time, with no penalty and no explanation. It is the house rule on every deck on this site, and it is what keeps a clean game fun for shy players and mixed ages."),
+    ("Which party question game is best for a family game night?",
+     "Start with a Family Would You Rather deck — everyone answers every card, so nobody waits long for a turn. Move to Truth or Dare for Families when the group wants to perform a little, and finish with Never Have I Ever for the stories."),
+    ("How do I run these games for a class or a work team?",
+     "Use the Work-safe and classroom decks, put one phone or laptop where everyone can see it, and turn on TV mode on the deck page so the card fills the screen. One icebreaker card per person warms up a meeting in about five minutes."),
+]
+
+
+def printable_page():
+    rows = "".join(
+        f'<div class="step"><strong><a href="/{d["slug"]}/print/">{esc(PRINT_TITLE[d["slug"]])}</a></strong>'
+        f'{deck_total(d)} cards · {esc(d["ages"])} · {esc(d["players"])}. {esc(d["blurb"])} '
+        f'<a href="/{d["slug"]}/">Play online instead</a></div>'
+        for d in DECKS)
+    body = f"""
+<section class="hero">
+  <p class="kicker">Printable decks · free cut-out cards</p>
+  <h1>Printable Party Question Cards</h1>
+  <p class="lede">All {TOTAL_CARDS} clean cards from our {N_DECKS} decks, as free printable cut-out sheets — Would You Rather, Truth or Dare, icebreaker questions and Never Have I Ever. Every sheet carries its age or work-safe label, so the promise travels with the cards into the classroom, the office party or family game night.</p>
+</section>
+<section>
+  <p class="eyebrow">All {N_DECKS} printable decks</p>
+  <h2>Choose a printable deck</h2>
+  <div class="steps">{rows}</div>
+</section>
+<section>
+  <p class="eyebrow">Printing tips</p>
+  <h2>How to print and cut the cards</h2>
+  <div class="steps">
+    <div class="step"><strong>1. Open a deck sheet</strong>Pick a deck above and tap “Print these cards”. The sheet prints only the cards — no menus, no adverts, nothing else on the page.</div>
+    <div class="step"><strong>2. Pick your paper</strong>Plain paper is fine for one party. Card stock survives weekly shuffling, and a laminated set is wipe-clean for a classroom.</div>
+    <div class="step"><strong>3. Cut along the borders</strong>Each card has its own border. Scissors work; a paper trimmer makes a full set in a couple of minutes.</div>
+    <div class="step"><strong>4. Shuffle and play</strong>Shuffle the cut cards, draw one at a time, and keep the pass rule: nobody has to play a card they are not comfortable with.</div>
+  </div>
+  <p>Want a smaller or mixed set? <a href="/my-party-kit/">Build a kit</a> from any decks you like and print exactly those cards. New to the games themselves? Read <a href="/how-to-play-party-question-games/">how to play party question games</a> first.</p>
+</section>
+<section>
+  <p class="eyebrow">Good to know</p>
+  <h2>Printable party question cards — common questions</h2>
+  {faq_html(PRINTABLE_FAQS)}
+</section>
+"""
+    return page("Printable Party Question Cards — Free Cut-Out Decks",
+                f"Print all {TOTAL_CARDS} clean party question cards as free cut-out decks: Would You Rather, Truth or Dare, icebreakers and Never Have I Ever, age-labelled.",
+                "/printable-party-question-cards/", body, faq_ld(PRINTABLE_FAQS),
+                crumbs=[("Party Questions Hub", "/"),
+                        ("Printable Party Question Cards", "/printable-party-question-cards/")])
+
+
+def howto_page():
+    sections = ""
+    for kind, heading, intro, slugs in (
+        ("wyr", "How to play Would You Rather",
+         "The easiest party question game to start: two choices, everyone picks one, and the reasons are the fun. Works for 2 or more players, needs no equipment, and a round takes under a minute.",
+         ["would-you-rather-kids", "would-you-rather-family", "would-you-rather-funny",
+          "would-you-rather-hard", "would-you-rather-work"]),
+        ("tod", "How to play Truth or Dare",
+         "On your turn you choose: answer a truth question honestly, or do a dare on the spot. Every dare on this site is a safe, silly action you can do in the room you are sitting in — and the pass rule always wins.",
+         ["truth-or-dare-kids", "truth-or-dare-family", "truth-or-dare-friends", "truth-or-dare-work"]),
+        ("ice", "How to play icebreaker questions",
+         "One question per person, answered in under a minute. Icebreakers are the warm-up for a new class, a team meeting or a first session — they get every voice in the room heard early, kindly.",
+         ["icebreaker-questions", "would-you-rather-work", "truth-or-dare-work"]),
+        ("nhie", "How to play Never Have I Ever",
+         "Everyone holds up ten fingers. A statement is read aloud; if you have done the thing, one finger goes down. The last player with fingers up wins the round — and the stories behind each finger are the real game.",
+         ["never-have-i-ever-family", "would-you-rather-family", "truth-or-dare-family"]),
+    ):
+        steps = "".join(
+            f'<div class="step"><strong>{esc(t)}</strong>{esc(x)}</div>' for t, x in HOW_TO[kind])
+        links = " · ".join(
+            f'<a href="/{s}/">{esc(BY_SLUG[s]["name"])} ({deck_total(BY_SLUG[s])} cards)</a>' for s in slugs)
+        sections += f"""
+<section>
+  <p class="eyebrow">Rules</p>
+  <h2>{esc(heading)}</h2>
+  <p>{esc(intro)}</p>
+  <div class="steps">{steps}</div>
+  <p class="small">Play it here: {links}. Prefer paper? Every deck also prints as <a href="/printable-party-question-cards/">free cut-out cards</a>.</p>
+</section>"""
+    body = f"""
+<section class="hero">
+  <p class="kicker">Rules for 4 games · 2+ players · no equipment</p>
+  <h1>How to Play Party Question Games</h1>
+  <p class="lede">Simple rules for Would You Rather, Truth or Dare, icebreaker questions and Never Have I Ever — the four games behind our {TOTAL_CARDS} clean cards in {N_DECKS} age-labelled decks. Pick a game, draw a card, and keep the one house rule that matters: pass always wins.</p>
+</section>
+{sections}
+<section>
+  <p class="eyebrow">Choosing a deck</p>
+  <h2>Which deck fits your crowd?</h2>
+  <div class="steps">
+    <div class="step"><strong>Young children (Ages 6+)</strong>Start with <a href="/would-you-rather-kids/">Would You Rather for Kids</a> or <a href="/truth-or-dare-kids/">Truth or Dare for Kids</a> — short cards, silly choices, gentle dares.</div>
+    <div class="step"><strong>The whole family together</strong>Family decks are written for grandparents and grandkids at the same table: <a href="/would-you-rather-family/">Would You Rather for Families</a>, <a href="/truth-or-dare-family/">Truth or Dare for Families</a> and <a href="/never-have-i-ever-family/">Never Have I Ever — Family</a>.</div>
+    <div class="step"><strong>Friends and older children (Ages 10+)</strong>Try the <a href="/would-you-rather-hard/">hard choices</a>, the <a href="/would-you-rather-funny/">funny deck</a> or <a href="/truth-or-dare-friends/">Truth or Dare for Friends</a>.</div>
+    <div class="step"><strong>Classrooms and work teams</strong>Work-safe decks only: <a href="/icebreaker-questions/">icebreaker questions</a>, <a href="/would-you-rather-work/">Would You Rather for Work</a> and <a href="/truth-or-dare-work/">Truth or Dare for Work</a>. TV mode on each deck page puts the card on the big screen.</div>
+  </div>
+  <p>Mixing crowds? <a href="/my-party-kit/">My Party Kit</a> shuffles any decks together into one deck of your own, saved on your device.</p>
+</section>
+<section>
+  <p class="eyebrow">Good to know</p>
+  <h2>Party question games — common questions</h2>
+  {faq_html(HOWTO_FAQS)}
+</section>
+"""
+    return page("How to Play Party Question Games — Rules for 4 Games",
+                "How to play Would You Rather, Truth or Dare, icebreaker questions and Never Have I Ever: simple rules, player counts, pass rule and tips for any group.",
+                "/how-to-play-party-question-games/", body, faq_ld(HOWTO_FAQS),
+                crumbs=[("Party Questions Hub", "/"),
+                        ("How to Play Party Question Games", "/how-to-play-party-question-games/")])
+
+
 def about_page():
     body = f"""
 <section class="hero"><h1>About <span>Party Questions Hub</span></h1></section>
@@ -766,6 +950,8 @@ PAGES["my-party-kit/index.html"] = kit_page()
 for _d in DECKS:
     PAGES[f'{_d["slug"]}/index.html'] = deck_page(_d)
     PAGES[f'{_d["slug"]}/print/index.html'] = print_page(_d)
+PAGES["printable-party-question-cards/index.html"] = printable_page()
+PAGES["how-to-play-party-question-games/index.html"] = howto_page()
 PAGES["about/index.html"] = about_page()
 PAGES["privacy/index.html"] = privacy_page()
 PAGES["404.html"] = not_found()
@@ -792,9 +978,18 @@ def build():
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
             f.write(html)
+    # SEO guard: every indexable page keeps a query-led title <=60 chars and
+    # a meta description of 140-160 chars (11 Dec SEO pass).
+    for _rel, _h in PAGES.items():
+        if _rel == "404.html":
+            continue
+        _t = re.search(r"<title>(.*?)</title>", _h).group(1)
+        _d = re.search(r'name="description" content="([^"]*)"', _h).group(1)
+        assert len(_t) <= 60, (_rel, len(_t), _t)
+        assert 140 <= len(_d) <= 160, (_rel, len(_d), _d)
     urls = [BASE + ("/" if rel == "index.html" else "/" + rel.replace("index.html", "")) for rel in PAGES if rel != "404.html"]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    sm += [f"<url><loc>{u}</loc></url>" for u in sorted(urls)]
+    sm += [f"<url><loc>{u}</loc><lastmod>2026-12-11</lastmod></url>" for u in sorted(urls)]
     sm.append("</urlset>")
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write("\n".join(sm) + "\n")

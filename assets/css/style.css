@@ -293,3 +293,12 @@ select.kit-input{min-height:48px}
 @media (prefers-reduced-motion:reduce){
   .progress span,.filter-chip{transition:none}
 }
+/* SEO pass 11 Dec: visible breadcrumbs (match BreadcrumbList schema) */
+.breadcrumbs{font-size:.88rem;color:var(--muted);padding:14px 0 0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.breadcrumbs a{color:var(--brand-ink);font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.breadcrumbs a:hover,.breadcrumbs a:focus-visible{text-decoration:underline}
+@media print{.breadcrumbs{display:none!important}}
+/* 8 nav items (Printable + How to Play added) stay on one desktop row */
+@media (min-width:641px){.site-head nav a{padding:7px 8px;font-size:.92rem}.head-in{flex-wrap:nowrap}}
+@media (min-width:641px){.brand{white-space:nowrap}.site-head nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.site-head nav::-webkit-scrollbar{display:none}.site-head nav a{white-space:nowrap}}
+@media (min-width:641px) and (max-width:1400px){.brand{font-size:1.05rem}.site-head nav a{padding:7px 6px;font-size:.85rem}}
