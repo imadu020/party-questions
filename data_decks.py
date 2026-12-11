@@ -618,7 +618,7 @@ TOD_WORK_DARE = [
     "Do 10 desk-friendly star jumps (or seated arm circles) while the group counts.",
     "Tell a clean joke suitable for the office newsletter.",
     "Draw the company logo from memory in 20 seconds.",
-    "Speak only in questions until your next turn.",
+    "Give a 20-second weather report for the office using only hand gestures.",
     "Give a 30-second awards speech thanking the team for an imaginary trophy.",
     "Mime making a cup of tea for the whole team, one by one.",
     "Name a song for every day of the week — hum the choruses.",
@@ -648,7 +648,7 @@ ICEBREAKERS = [
     "What is your favourite way to stay active?",
     "What is a tradition in your family or classroom that you enjoy?",
     "What is the most interesting job you can imagine?",
-    "What is a game you never get tired of playing?",
+    "What is a small invention you wish someone would make?",
     "What is your favourite drink on a warm day?",
     "What is something you are looking forward to this month?",
     "What is a film you think everyone should see once?",
@@ -766,7 +766,7 @@ DECKS = [
         slug="would-you-rather-kids", kind="wyr", name="Would You Rather — Kids",
         title="Would You Rather Questions for Kids",
         ages="Ages 6+", players="2+ players",
-        desc="70 clean, funny Would You Rather questions for kids aged 6+. Play the card deck online — tap for the next question — or print the whole pack. No sign-up, no adult content, ever.",
+        desc="70 clean Would You Rather questions for kids aged 6+. Tap to draw each card online, pass freely, or print the full pack free. No sign-up and no adult content.",
         blurb="Dragons or unicorns? Flying or invisible? Seventy big, silly choices written for children — every question checked clean, every card one tap away.",
         piles={"main": WYR_KIDS},
         faqs=[
@@ -830,7 +830,7 @@ DECKS = [
         slug="would-you-rather-work", kind="wyr", name="Would You Rather — Work",
         title="Would You Rather Questions for Work",
         ages="Work-safe", players="2+ players",
-        desc="50 work-safe Would You Rather questions for team meetings, icebreakers and office parties. Four-day week or work from home? Every question is safe to read aloud in front of the boss.",
+        desc="50 work-safe Would You Rather questions for meetings, icebreakers and office parties. Every card is safe to read aloud at work. Play online or print free.",
         blurb="The office deck: meetings, desks, coffee and commutes. Every question is safe to read aloud in front of the boss — that is the promise on the label.",
         piles={"main": WYR_WORK},
         faqs=[
@@ -846,7 +846,7 @@ DECKS = [
         slug="truth-or-dare-kids", kind="tod", name="Truth or Dare — Kids",
         title="Truth or Dare Questions for Kids (Clean)",
         ages="Ages 6+", players="2+ players",
-        desc="40 clean truth questions and 40 safe, silly dares for kids aged 6+. Tap Truth or Dare and draw a card. Every dare is a do-it-in-the-room action — no risk, no embarrassment, no adult content.",
+        desc="40 clean truths and 40 safe, silly dares for kids aged 6+. Tap Truth, Dare or Random to draw. Every dare works in the room, with no risk or adult content.",
         blurb="The kids' Truth or Dare, done properly: truths about favourite things, dares that are pure silly — hopping, roaring, balancing and singing. Nothing risky, nothing embarrassing.",
         piles={"truth": TOD_KIDS_TRUTH, "dare": TOD_KIDS_DARE},
         faqs=[
@@ -862,7 +862,7 @@ DECKS = [
         slug="truth-or-dare-family", kind="tod", name="Truth or Dare — Family",
         title="Truth or Dare for Families (Clean)",
         ages="Family — all ages", players="2+ players",
-        desc="35 family truth questions and 35 gentle dares for all ages — impressions, poems and paper planes. A Truth or Dare the whole family can play together, grandparents included.",
+        desc="35 family truths and 35 gentle dares for all ages: impressions, poems and paper planes. Play Truth or Dare together online, or print all 70 cards free.",
         blurb="Truths that surface the good family stories, dares that end in laughter — impressions, poems, paper planes and one promised round of washing-up.",
         piles={"truth": TOD_FAMILY_TRUTH, "dare": TOD_FAMILY_DARE},
         faqs=[
@@ -878,7 +878,7 @@ DECKS = [
         slug="truth-or-dare-friends", kind="tod", name="Truth or Dare — Friends",
         title="Truth or Dare for Friends (Clean)",
         ages="Ages 10+", players="2+ players",
-        desc="40 truth questions and 40 dares for friends — clean, funny and group-friendly. Impressions, dance-offs and dramatic readings. No adult, dating or drinking content, so the game works anywhere.",
+        desc="40 truths and 40 dares for friends: clean, funny and group-friendly, with impressions and dance-offs. No adult, dating or drinking content anywhere.",
         blurb="For friend groups who want the game without the awkward: big laughs, zero romance questions, zero drinking dares. The deck that works at a family barbecue and a games night alike.",
         piles={"truth": TOD_FRIENDS_TRUTH, "dare": TOD_FRIENDS_DARE},
         faqs=[
@@ -894,7 +894,7 @@ DECKS = [
         slug="truth-or-dare-work", kind="tod", name="Truth or Dare — Work",
         title="Truth or Dare for Work & Office Parties (Clean)",
         ages="Work-safe", players="3+ players",
-        desc="30 work-safe truth questions and 30 office-appropriate dares — product launches for office plants, desk star jumps and team cheers. Built for team building and office parties.",
+        desc="30 work-safe truths and 30 office dares for team building and office parties. Every card is safe in front of the boss. Play online or print all 60 free.",
         blurb="Team-building Truth or Dare with a hard guarantee: every card is safe in front of HR, the boss and the new starter. Silly, yes. Awkward, never.",
         piles={"truth": TOD_WORK_TRUTH, "dare": TOD_WORK_DARE},
         faqs=[
@@ -910,7 +910,7 @@ DECKS = [
         slug="icebreaker-questions", kind="ice", name="Icebreaker Questions",
         title="Icebreaker Questions for Work & Classrooms",
         ages="Work-safe · Classroom", players="2+ players",
-        desc="60 icebreaker questions for team meetings, classrooms, training days and first sessions. Draw one card per person — every question is safe, positive and actually interesting.",
+        desc="60 icebreaker questions for team meetings, classrooms and first sessions. Draw one card per person; every question is safe, positive and interesting.",
         blurb="Sixty questions that get a new team or class talking in the first five minutes — about hobbies, places, food and goals. No 'tell us a fun fact' panic, no personal questions.",
         piles={"main": ICEBREAKERS},
         faqs=[
@@ -926,7 +926,7 @@ DECKS = [
         slug="never-have-i-ever-family", kind="nhie", name="Never Have I Ever — Family",
         title="Never Have I Ever — Family Edition",
         ages="Family — all ages", players="3+ players",
-        desc="60 clean Never Have I Ever statements for families — eaten a whole pizza, slept in a tent, sung in the shower. The family edition: all the fun of the game, none of the adult content of the original.",
+        desc="60 clean Never Have I Ever statements for families: pizza, tents and shower singing. Ten fingers up, last fingers wins. Play online or print free today.",
         blurb="The family edition of the classic: sixty wholesome statements. Hold up ten fingers, drop one for everything you HAVE done — last fingers up wins.",
         piles={"main": NHIE_FAMILY},
         faqs=[

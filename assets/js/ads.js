@@ -41,6 +41,23 @@ window.ADS_CONFIG = {
     return true;
   }
   function run() {
+    /* Labelled footer Smartlink — only when this site's own key exists.
+       No genuine file download exists on this site (print is browser
+       print), so the Smartlink is a labelled footer link, never a
+       download hijack. */
+    if (cfg.smartlink) {
+      var foot = document.querySelector(".site-foot-in");
+      if (foot) {
+        var p = document.createElement("p");
+        p.className = "small";
+        var a = document.createElement("a");
+        a.href = cfg.smartlink;
+        a.rel = "sponsored noopener";
+        a.textContent = "Sponsored";
+        p.appendChild(a);
+        foot.appendChild(p);
+      }
+    }
     document.querySelectorAll(".ad-slot[data-slot]").forEach(function (slot) {
       if (!fill(slot)) {
         /* No code yet: remove the empty slot so no blank box ever shows */

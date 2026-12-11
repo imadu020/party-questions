@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Would You Rather Questions for Work — Party Questions Hub</title>
-<meta name="description" content="50 work-safe Would You Rather questions for team meetings, icebreakers and office parties. Four-day week or work from home? Every question is safe to read aloud in front of the boss.">
+<meta name="description" content="50 work-safe Would You Rather questions for meetings, icebreakers and office parties. Every card is safe to read aloud at work. Play online or print free.">
 <link rel="canonical" href="https://party-questions.pages.dev/would-you-rather-work/">
 <meta name="google-site-verification" content="4cG-Xgdo_r61ClE7yeh8MrbAPYSqcxFUXi9z2Y-alfo">
 <meta name="msvalidate.01" content="1E87C6B7FD19545AFC1FB12AB9DDC39A">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Party Questions Hub">
 <meta property="og:title" content="Would You Rather Questions for Work — Party Questions Hub">
-<meta property="og:description" content="50 work-safe Would You Rather questions for team meetings, icebreakers and office parties. Four-day week or work from home? Every question is safe to read aloud in front of the boss.">
+<meta property="og:description" content="50 work-safe Would You Rather questions for meetings, icebreakers and office parties. Every card is safe to read aloud at work. Play online or print free.">
 <meta property="og:url" content="https://party-questions.pages.dev/would-you-rather-work/">
 <meta property="og:image" content="https://party-questions.pages.dev/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Would You Rather Questions for Work — Party Questions Hub">
-<meta name="twitter:description" content="50 work-safe Would You Rather questions for team meetings, icebreakers and office parties. Four-day week or work from home? Every question is safe to read aloud in front of the boss.">
+<meta name="twitter:description" content="50 work-safe Would You Rather questions for meetings, icebreakers and office parties. Every card is safe to read aloud at work. Play online or print free.">
 <meta name="theme-color" content="#E91E63">
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
@@ -50,7 +50,7 @@
     <span class="chip chip-big">Work-safe</span>
     <span class="chip chip-big">50 cards</span>
     <span class="chip chip-big">2+ players</span>
-    <span class="chip chip-big chip-clean">100% clean — checked 7 December 2026</span>
+    <span class="chip chip-big chip-clean">100% clean — checked 11 December 2026</span>
   </p>
 </section>
 <section class="play-box" data-playbox>
@@ -58,17 +58,21 @@
     <span class="chip chip-big">Work-safe</span>
     <span class="counter" data-counter>Card 0 of 50</span>
   </div>
-  <div class="stage-card">
+  <div class="stage-card" aria-live="polite">
     <span class="card-kind" data-card-kind>Question</span>
     <p class="card-text" data-card>Tap “Next card” to draw the first question.</p>
   </div>
+  <div class="progress" aria-hidden="true"><span data-progress></span></div>
   <div class="play-controls">
     <button type="button" class="btn" data-draw="main">Next card</button>
     <button type="button" class="btn ghost" data-pass>Pass</button>
     <button type="button" class="btn ghost" data-shuffle>Shuffle</button>
     <button type="button" class="btn ghost" data-fullscreen>Fullscreen</button>
+    <button type="button" class="btn ghost" data-copy-card>Copy card</button>
+    <button type="button" class="btn ghost" data-share-card>Share card</button>
     <a class="btn ghost" href="/would-you-rather-work/print/">Print this deck</a>
   </div>
+  <p class="small share-status" data-share-status role="status"></p>
   <p class="small">Keyboard: Space or → draws the next card. Everything runs on this page — no reloads, no account, nothing leaves your device.</p>
   <div class="play-extras">
   <h3>TV mode — put this game on the big screen</h3>
@@ -121,7 +125,7 @@
 <section>
   <p class="eyebrow">Keep playing</p>
   <h2>More decks</h2>
-  <div class="cards"><a class="card" href="/would-you-rather-kids/"><span class="card-tile"><span class="card-tile-kind">Would You Rather</span><span class="card-tile-count">70<small>cards</small></span></span><span class="card-title">Would You Rather — Kids</span><span class="chip-row"><span class="chip">Ages 6+</span><span class="chip chip-players">2+ players</span></span><span class="card-ex">Dragons or unicorns? Flying or invisible? Seventy big, silly choices written for children — every question checked clean, every card one tap away.</span><span class="card-go">Play this deck →</span></a><a class="card" href="/would-you-rather-family/"><span class="card-tile"><span class="card-tile-kind">Would You Rather</span><span class="card-tile-count">60<small>cards</small></span></span><span class="card-title">Would You Rather — Family</span><span class="chip-row"><span class="chip">Family — all ages</span><span class="chip chip-players">2+ players</span></span><span class="card-ex">Questions about home, holidays, food and family life that a grandparent and a seven-year-old can both answer. Built for game night, long drives and rainy Sundays.</span><span class="card-go">Play this deck →</span></a><a class="card" href="/would-you-rather-funny/"><span class="card-tile"><span class="card-tile-kind">Would You Rather</span><span class="card-tile-count">60<small>cards</small></span></span><span class="card-title">Would You Rather — Funny</span><span class="chip-row"><span class="chip">Family — all ages</span><span class="chip chip-players">2+ players</span></span><span class="card-ex">The silly deck. Absurd choices, zero grown-up jokes — the humour is in the pictures the questions paint, so it lands with kids and adults at the same time.</span><span class="card-go">Play this deck →</span></a></div>
+  <div class="cards"><a class="card" data-deck-card data-audience="kids family" data-kind="wyr" href="/would-you-rather-kids/"><span class="card-tile"><span class="card-tile-kind">Would You Rather</span><span class="card-tile-count">70<small>cards</small></span></span><span class="card-title">Would You Rather — Kids</span><span class="chip-row"><span class="chip">Ages 6+</span><span class="chip chip-players">2+ players</span></span><span class="card-ex">Dragons or unicorns? Flying or invisible? Seventy big, silly choices written for children — every question checked clean, every card one tap away.</span><span class="card-go">Play this deck →</span></a><a class="card" data-deck-card data-audience="family friends" data-kind="wyr" href="/would-you-rather-family/"><span class="card-tile"><span class="card-tile-kind">Would You Rather</span><span class="card-tile-count">60<small>cards</small></span></span><span class="card-title">Would You Rather — Family</span><span class="chip-row"><span class="chip">Family — all ages</span><span class="chip chip-players">2+ players</span></span><span class="card-ex">Questions about home, holidays, food and family life that a grandparent and a seven-year-old can both answer. Built for game night, long drives and rainy Sundays.</span><span class="card-go">Play this deck →</span></a><a class="card" data-deck-card data-audience="family friends" data-kind="wyr" href="/would-you-rather-funny/"><span class="card-tile"><span class="card-tile-kind">Would You Rather</span><span class="card-tile-count">60<small>cards</small></span></span><span class="card-title">Would You Rather — Funny</span><span class="chip-row"><span class="chip">Family — all ages</span><span class="chip chip-players">2+ players</span></span><span class="card-ex">The silly deck. Absurd choices, zero grown-up jokes — the humour is in the pictures the questions paint, so it lands with kids and adults at the same time.</span><span class="card-go">Play this deck →</span></a></div>
 </section>
 <div class="ad-slot" data-slot="page-bottom"></div>
 </main>
@@ -134,7 +138,7 @@
 <footer class="site-foot">
   <div class="site-foot-in">
   <p><strong>Party Questions Hub</strong> — 700 clean question cards in 11 decks. Every deck is age-labelled and checked clean: no adult, dating or drinking content, anywhere, ever.</p>
-  <p class="foot-note">All questions and dares were written for this site and checked 7 December 2026. Dares are safe, in-the-room actions — and the Pass button always wins: nobody has to play a card they are not comfortable with.</p>
+  <p class="foot-note">All questions and dares were written for this site and checked 11 December 2026. Dares are safe, in-the-room actions — and the Pass button always wins: nobody has to play a card they are not comfortable with.</p>
   <p class="small"><a href="/about/">About &amp; our clean promise</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a></p>
   </div>
 </footer>

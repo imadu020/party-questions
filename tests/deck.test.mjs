@@ -97,5 +97,18 @@ function check(name, cond) {
   check("unknown pile throws", threw);
 }
 
+/* 8. reshuffle never repeats the card just played first (11 Dec) */
+{
+  let repeats = 0;
+  for (let seed = 1; seed <= 300; seed++) {
+    const g = createGame({ main: ["A", "B", "C", "D", "E"] }, mulberry32(seed));
+    let last = null, c;
+    while ((c = g.draw("main")) !== null) last = c;
+    g.reshuffle("main");
+    if (g.draw("main") === last) repeats++;
+  }
+  check("reshuffle first card never repeats last played (300 seeds)", repeats === 0);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

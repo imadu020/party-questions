@@ -32,7 +32,10 @@
     "steal", "stolen", "cheat", "cheated", "lie", "lied", "lying",
     "hate", "stupid", "dumb", "idiot", "butt",
     "jump off", "embarrass", "embarrassing", "embarrassed", "hot",
-    "club"
+    "club",
+    /* halal screen additions (11 Dec): fortune-telling + alcohol slang + pork */
+    "astrology", "horoscope", "zodiac", "psychic", "tarot", "fortune telling",
+    "booze", "liquor", "brewery", "pork", "bacon"
   ];
 
   function escapeRegExp(s) {
@@ -291,7 +294,39 @@
     };
   }
 
+  /* Copy / share the card on the table. Clipboard API first, legacy
+     textarea fallback; share uses the device share sheet when present
+     and falls back to copying. Returns a Promise of a plain message. */
+  function copyText(text) {
+    if (typeof navigator !== "undefined" && navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select();
+      var ok = document.execCommand("copy");
+      ta.remove();
+      return !!ok;
+    } catch (e) { return false; }
+  }
+  function shareCard(text, title) {
+    var payload = text + "\n— Party Questions Hub: " + location.href;
+    if (typeof navigator !== "undefined" && navigator.share) {
+      return navigator.share({ title: title || "Party Questions Hub", text: text, url: location.href })
+        .then(function () { return "Shared."; }, function () { return ""; });
+    }
+    return copyText(payload).then(function (ok) {
+      return ok ? "No share sheet here, so the card was copied instead — paste it anywhere." : "Copying was blocked by the browser — long-press the card text to copy it.";
+    });
+  }
+
   var api = {
+    copyText: copyText,
+    shareCard: shareCard,
     BANNED_WORDS: BANNED_WORDS,
     findBlockedWord: findBlockedWord,
     checkClean: checkClean,

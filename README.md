@@ -44,10 +44,10 @@ adult-skewed listicles today.
   IndexNow key file. SEO: WebSite / WebApplication / FAQPage /
   BreadcrumbList / ItemList JSON-LD, all from real on-page facts.
 - Verify (all passing, 7 Dec 2026):
-  - `node tests/deck.test.mjs` — **31/31** engine checks (shuffle is a true
+  - `node tests/deck.test.mjs` — **32/32** engine checks (shuffle is a true
     permutation, draw/pass/counter semantics, exhaustion, reshuffle,
     truth/dare pile independence).
-  - `node tests/kit.test.mjs` — **26/26** kit checks (mixed-deck building
+  - `node tests/kit.test.mjs` — **28/28** kit checks (mixed-deck building
     keeps every selected card exactly once with Truth/Dare/Question/
     Statement labels, unknown slugs ignored, settings clamped, kit +
     settings storage round-trip, corrupt storage falls back safely).

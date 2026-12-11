@@ -61,7 +61,15 @@
         return game.draw(name);
       },
       reshuffle: function (name) {
-        state[name] = { order: shuffledIndices(piles[name].length, rng), pos: 0, passes: 0, current: null };
+        var prev = state[name] ? state[name].current : null;
+        var order = shuffledIndices(piles[name].length, rng);
+        /* No immediate repeat across a reshuffle: if the card just played
+           would come first again, swap it deeper into the deck. */
+        if (prev !== null && order.length > 1 && piles[name][order[0]] === prev) {
+          var swap = 1 + Math.floor(rng() * (order.length - 1));
+          var t = order[0]; order[0] = order[swap]; order[swap] = t;
+        }
+        state[name] = { order: order, pos: 0, passes: 0, current: null };
       },
       reshuffleAll: function () {
         Object.keys(piles).forEach(function (n) { game.reshuffle(n); });
@@ -86,6 +94,9 @@
     var counterEl = document.querySelector("[data-counter]");
     var isTod = !!data.piles.truth;
     var activePile = isTod ? null : "main";
+    var currentText = null;
+    var progressEl = document.querySelector("[data-progress]");
+    var shareStatus = document.querySelector("[data-share-status]");
     var PILE_LABEL = { main: data.pileLabel || "Question", truth: "Truth", dare: "Dare" };
 
     function counterText() {
@@ -95,23 +106,38 @@
       }
       return "Card " + game.seen("main") + " of " + game.total("main");
     }
-    function show(text, kindLabel) {
+    function show(text, kindLabel, isCard) {
       cardEl.textContent = text;
+      currentText = isCard ? text : null;
       if (kindEl) kindEl.textContent = kindLabel || "";
       counterEl.textContent = counterText();
+      if (progressEl) {
+        var seen = 0, total = 0;
+        game.pileNames().forEach(function (n) { seen += game.seen(n); total += game.total(n); });
+        progressEl.style.width = (total ? Math.round(seen / total * 100) : 0) + "%";
+      }
       cardEl.classList.remove("flip");
       /* restart the flip animation */
       void cardEl.offsetWidth;
       cardEl.classList.add("flip");
     }
     function draw(pile) {
+      if (pile === "random") {
+        /* Fair coin between piles that still have cards. */
+        var open = ["truth", "dare"].filter(function (n) { return !game.finished(n); });
+        if (!open.length) {
+          show("That's the whole deck! Tap Shuffle to mix the cards and play again.", "");
+          return;
+        }
+        pile = open[Math.floor(Math.random() * open.length)];
+      }
       activePile = pile;
       var card = game.draw(pile);
       if (card === null) {
         show("That's the whole " + (isTod ? PILE_LABEL[pile].toLowerCase() + " pile" : "deck") +
              "! Tap Shuffle to mix the cards and play again.", PILE_LABEL[pile]);
       } else {
-        show(card, PILE_LABEL[pile]);
+        show(card, PILE_LABEL[pile], true);
       }
     }
     function pass() {
@@ -121,7 +147,7 @@
         show("That's the whole " + (isTod ? PILE_LABEL[activePile].toLowerCase() + " pile" : "deck") +
              "! Tap Shuffle to mix the cards and play again.", PILE_LABEL[activePile]);
       } else {
-        show(card, PILE_LABEL[activePile]);
+        show(card, PILE_LABEL[activePile], true);
       }
     }
     document.querySelectorAll("[data-draw]").forEach(function (btn) {
@@ -156,18 +182,70 @@
       });
       if (passBtn) passBtn.addEventListener("click", function () { extrasHandle.notifyAdvance(); });
     }
+    var copyBtn = document.querySelector("[data-copy-card]");
+    if (copyBtn) copyBtn.addEventListener("click", function () {
+      if (!currentText) { if (shareStatus) shareStatus.textContent = "Draw a card first, then copy it."; return; }
+      if (root.PQExtras) root.PQExtras.copyText(currentText).then(function (ok) {
+        if (shareStatus) shareStatus.textContent = ok ? "Card copied — paste it anywhere." : "Copying was blocked by the browser — long-press the card text to copy it.";
+      });
+    });
+    var shareBtn = document.querySelector("[data-share-card]");
+    if (shareBtn) shareBtn.addEventListener("click", function () {
+      if (!currentText) { if (shareStatus) shareStatus.textContent = "Draw a card first, then share it."; return; }
+      if (root.PQExtras) root.PQExtras.shareCard(currentText, document.title).then(function (msg) {
+        if (shareStatus && msg) shareStatus.textContent = msg;
+      });
+    });
     document.addEventListener("keydown", function (e) {
       if (e.key !== " " && e.key !== "ArrowRight") return;
-      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA")) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      var tag = e.target && e.target.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      /* Space on a focused button/link activates that control (Pass,
+         Shuffle…) — never hijack it into a draw. */
+      if (e.key === " " && (tag === "BUTTON" || tag === "A")) return;
       e.preventDefault();
       if (activePile) draw(activePile); else if (!isTod) draw("main");
     });
     counterEl.textContent = counterText();
   }
 
+  /* Home deck-library audience filter (Kids / Family / Friends / Work).
+     Cards carry data-audience; whole sections hide when nothing in them
+     matches, and the count is announced honestly. */
+  function initFilter() {
+    var chips = document.querySelectorAll("[data-filter]");
+    if (!chips.length) return;
+    var status = document.querySelector("[data-filter-status]");
+    chips.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        var want = chip.getAttribute("data-filter");
+        chips.forEach(function (c) {
+          var on = c === chip;
+          c.classList.toggle("is-active", on);
+          c.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        var shown = 0;
+        document.querySelectorAll("[data-deck-card]").forEach(function (card) {
+          var match = want === "all" || (" " + (card.getAttribute("data-audience") || "") + " ").indexOf(" " + want + " ") >= 0;
+          card.hidden = !match;
+          if (match) shown += 1;
+        });
+        document.querySelectorAll("[data-filter-section]").forEach(function (sec) {
+          var any = false;
+          sec.querySelectorAll("[data-deck-card]").forEach(function (c) { if (!c.hidden) any = true; });
+          sec.hidden = !any;
+        });
+        if (status) status.textContent = want === "all"
+          ? "Showing all decks."
+          : "Showing " + shown + (shown === 1 ? " deck" : " decks") + " for " + want + ".";
+      });
+    });
+  }
+
   if (typeof document !== "undefined") {
     if (document.readyState === "loading") {
-      document.addEventListener("DOMContentLoaded", initDeckPage);
-    } else { initDeckPage(); }
+      document.addEventListener("DOMContentLoaded", function () { initDeckPage(); initFilter(); });
+    } else { initDeckPage(); initFilter(); }
   }
 })(typeof window !== "undefined" ? window : globalThis);

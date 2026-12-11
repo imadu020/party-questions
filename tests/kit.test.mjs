@@ -94,5 +94,17 @@ function shim() {
   check("non-object settings fall back to defaults", store.loadSettings().players === 4);
 }
 
+/* 7. dedupe: same slug twice / identical card text (11 Dec) */
+{
+  const twice = buildKit(DECKS, ["wyr-a", "wyr-a"], mulberry32(3));
+  check("same deck selected twice does not double cards", twice.length === 3);
+  const dupDecks = [
+    { slug: "x", name: "X", kind: "wyr", ages: "Family", piles: { main: ["Same card?", "Only X?"] } },
+    { slug: "y", name: "Y", kind: "wyr", ages: "Family", piles: { main: ["same card", "Only Y?"] } },
+  ];
+  const kit = buildKit(dupDecks, ["x", "y"], mulberry32(3));
+  check("identical card text appears once in a kit", kit.length === 3);
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

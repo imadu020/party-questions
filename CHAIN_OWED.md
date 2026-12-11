@@ -1,15 +1,17 @@
-# Launch chain owed — Party Questions Hub (built 7 Dec 2026, repo-complete, NOT live)
+# Launch chain owed — Party Questions Hub
+
+UPDATE 11 Dec 2026: site IS live at https://party-questions.pages.dev
+(repo + Pages done). Still owed from the list below: GA4 property + gtag,
+Adsterra registration + own keys (slots built, empty; no popunder/social
+bar), WebMint hub card. GSC/Bing verification metas are in every head.
 
 All steps need the owner's signed-in Chrome / fleet accounts, per the
 standard fleet chain. Nothing here blocks the build; the site is complete
-and verified locally (engine tests 31/31, cleanliness audit 0 hits on
+and verified locally (engine tests 32/32, cleanliness audit 0 hits on
 700 cards, built-page simulation passed).
 
-1. **GitHub repo** `imadu020/party-questions` — create in the cloud browser
-   (the fleet PAT cannot create repos), then push this repo (branch `main`).
-   As a generic subagent I cannot drive the live browser, so this step must
-   be driven from the parent side.
-2. **Cloudflare Pages** project `party-questions` (legacy import flow,
+1. ~~**GitHub repo**~~ — done.
+2. ~~**Cloudflare Pages**~~ — done, live URL confirmed. (legacy import flow,
    production branch `main`, framework None, build command EMPTY, output `/`)
    → confirms the live URL https://party-questions.pages.dev. If the name is
    taken and a suffixed URL is issued instead, update `BASE` in build.py,

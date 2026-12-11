@@ -259,3 +259,37 @@ ul.notes li{margin:.45em 0}
   .btn,.card,.sister-card,.kit-deck-item{transition:none}
   .btn:hover,.card:hover,.card:focus-visible,.sister-card:hover,.sister-card:focus-visible{transform:none}
 }
+
+/* ---- 11 Dec masterpiece pass ---- */
+html,body{overflow-x:clip}
+.btn{min-height:48px;display:inline-flex;align-items:center;justify-content:center}
+.site-head nav a{min-height:44px;display:inline-flex;align-items:center}
+.score-btn,.kit-saved-row .btn{min-height:44px;padding:10px 16px}
+.kit-input{font-size:16px;min-height:48px}
+select.kit-input{min-height:48px}
+.progress{height:8px;border-radius:999px;background:var(--tint-2);overflow:hidden;margin:0 0 16px}
+.progress span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand),var(--brand-ink));border-radius:999px;transition:width .35s ease}
+.share-status:empty{display:none}
+.filter-bar{display:flex;gap:8px;flex-wrap:wrap;margin:var(--s2) 0}
+.filter-chip{min-height:44px;padding:10px 20px;border-radius:999px;border:1.5px solid var(--brand-ink);background:#fff;color:var(--brand-ink);font:inherit;font-weight:700;cursor:pointer;transition:background .18s,color .18s,transform .18s}
+.filter-chip:hover{background:var(--tint-1)}
+.filter-chip.is-active{background:var(--brand);border-color:var(--brand);color:#fff}
+.deck-group-title{font-size:1.5rem;margin-top:var(--s3)}
+[data-deck-card][hidden],[data-filter-section][hidden]{display:none!important}
+@media (max-width:640px){
+  .head-in{flex-wrap:nowrap;padding:8px 16px;gap:8px}
+  .brand{font-size:1.05rem;white-space:nowrap}
+  .logo-mark{width:32px;height:32px}
+  .site-head nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;margin-left:0}
+  .site-head nav::-webkit-scrollbar{display:none}
+  .site-head nav a{white-space:nowrap;padding:7px 10px}
+  html{scroll-padding-top:76px}
+  main{padding:0 16px}
+  .bleed,main>.hero{padding-left:16px;padding-right:16px}
+}
+@media print{
+  .related-pages,.fleet-dir,.filter-bar,.progress,.share-status{display:none!important}
+}
+@media (prefers-reduced-motion:reduce){
+  .progress span,.filter-chip{transition:none}
+}

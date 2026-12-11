@@ -33,6 +33,9 @@ BANNED = [
     # risky-dare vocabulary
     "jump off", "embarrass", "embarrassing", "embarrassed", "hot",
     "club",
+    # halal screen additions (11 Dec): fortune-telling + alcohol slang + pork
+    "astrology", "horoscope", "zodiac", "psychic", "tarot", "fortune telling",
+    "booze", "liquor", "brewery", "pork", "bacon",
 ]
 
 MIN_PER_DECK = 50
@@ -69,6 +72,14 @@ def main():
     if TOTAL_CARDS < 600:
         problems += 1
         print(f"TOTAL TOO SMALL: {TOTAL_CARDS} (< 600)")
+    seen = {}
+    for slug, pile, c in corpus:
+        key = re.sub(r"[^a-z0-9 ]", "", c.lower()).strip()
+        if key in seen:
+            problems += 1
+            print(f"DUPLICATE CARD: {c!r} in {seen[key]} and {slug}/{pile}")
+        seen[key] = f"{slug}/{pile}"
+    print(f"unique cards: {len(seen)} of {len(corpus)}")
     print("AUDIT:", "FAILED" if problems else "PASSED — corpus is clean")
     return 1 if problems else 0
 

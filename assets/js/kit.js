@@ -19,12 +19,18 @@
     var bySlug = {};
     (decks || []).forEach(function (d) { bySlug[d.slug] = d; });
     var cards = [];
+    var seenSlugs = {}, seenText = {};
     (selectedSlugs || []).forEach(function (slug) {
+      if (seenSlugs[slug]) return; /* a deck ticked twice never doubles its cards */
+      seenSlugs[slug] = true;
       var d = bySlug[slug];
       if (!d) return;
       Object.keys(d.piles).forEach(function (pile) {
         var label = pile === "truth" ? "Truth" : pile === "dare" ? "Dare" : (PILE_LABEL[d.kind] || "Question");
         d.piles[pile].forEach(function (text) {
+          var key = String(text).toLowerCase().replace(/[^a-z0-9 ]/g, "").trim();
+          if (seenText[key]) return; /* identical card text appears once in a kit */
+          seenText[key] = true;
           cards.push({ text: text, deck: d.slug, deckName: d.name, pile: pile, label: label });
         });
       });
@@ -218,12 +224,17 @@
 
     /* ------------------------------------------------ play state */
     var play = null; /* { kit, order, pos, current } */
-    function startPlay(kit) {
+    function startPlay(kit, avoidText) {
       var order = [];
       for (var i = 0; i < kit.cards.length; i++) order.push(i);
       for (var j = order.length - 1; j > 0; j--) {
         var k = Math.floor(Math.random() * (j + 1));
         var t = order[j]; order[j] = order[k]; order[k] = t;
+      }
+      /* No immediate repeat across a shuffle of the same kit. */
+      if (avoidText && order.length > 1 && kit.cards[order[0]].text === avoidText) {
+        var swap = 1 + Math.floor(Math.random() * (order.length - 1));
+        var t2 = order[0]; order[0] = order[swap]; order[swap] = t2;
       }
       play = { kit: kit, order: order, pos: 0, current: null };
       playWrap.hidden = false;
@@ -236,11 +247,14 @@
       cardEl.textContent = text;
       kindEl.textContent = label || "";
       counterEl.textContent = play ? ("Card " + play.pos + " of " + play.kit.cards.length) : "";
+      var prog = document.querySelector("[data-kit-progress]");
+      if (prog) prog.style.width = (play && play.kit.cards.length ? Math.round(play.pos / play.kit.cards.length * 100) : 0) + "%";
       cardEl.classList.remove("flip"); void cardEl.offsetWidth; cardEl.classList.add("flip");
     }
     function draw() {
       if (!play) return;
       if (play.pos >= play.kit.cards.length) {
+        play.current = null;
         showCard("That's the whole kit! Tap Shuffle to mix the cards and play again.", "");
         return;
       }
@@ -303,9 +317,14 @@
     document.querySelector("[data-kit-build]").addEventListener("click", function () {
       var slugs = selectedSlugs();
       if (!slugs.length) { statusEl.textContent = "Tick at least one deck first."; return; }
-      var settings = store.loadSettings() || normalizeSettings({ players: playersEl.value, deckSlugs: slugs });
+      var settings = normalizeSettings({ players: playersEl.value, deckSlugs: slugs });
+      store.saveSettings(settings);
       var cards = buildKit(allDecks(), slugs, Math.random);
       var name = (nameEl.value || "").trim() || "My Party Kit";
+      if (Extras) {
+        var nameChk = Extras.checkClean(name);
+        if (!nameChk.ok) { statusEl.textContent = nameChk.message; return; }
+      }
       var kit = {
         id: "kit-" + Date.now().toString(36),
         name: name,
@@ -324,7 +343,22 @@
     document.querySelector("[data-kit-draw]").addEventListener("click", draw);
     document.querySelector("[data-kit-pass]").addEventListener("click", pass);
     document.querySelector("[data-kit-shuffle]").addEventListener("click", function () {
-      if (play) startPlay(play.kit);
+      if (play) startPlay(play.kit, play.current ? play.current.text : null);
+    });
+    var kitShareStatus = document.querySelector("[data-kit-share-status]");
+    var kitCopyBtn = document.querySelector("[data-kit-copy]");
+    if (kitCopyBtn) kitCopyBtn.addEventListener("click", function () {
+      if (!play || !play.current) { if (kitShareStatus) kitShareStatus.textContent = "Draw a card first, then copy it."; return; }
+      if (Extras) Extras.copyText(play.current.text).then(function (ok) {
+        if (kitShareStatus) kitShareStatus.textContent = ok ? "Card copied — paste it anywhere." : "Copying was blocked by the browser — long-press the card text to copy it.";
+      });
+    });
+    var kitShareBtn = document.querySelector("[data-kit-share]");
+    if (kitShareBtn) kitShareBtn.addEventListener("click", function () {
+      if (!play || !play.current) { if (kitShareStatus) kitShareStatus.textContent = "Draw a card first, then share it."; return; }
+      if (Extras) Extras.shareCard(play.current.text, document.title).then(function (msg) {
+        if (kitShareStatus && msg) kitShareStatus.textContent = msg;
+      });
     });
     document.querySelector("[data-kit-print]").addEventListener("click", function () { window.print(); });
 
@@ -432,7 +466,7 @@
           ? customStore.updateDeck(editingId, cNameEl.value, pending)
           : customStore.createDeck(cNameEl.value, pending);
         if (!res.ok) { cStatusEl.textContent = res.message; return; }
-        cStatusEl.textContent = "Saved on this device only — “" + res.deck.name + "” (" + res.deck.questions.length + " questions). Nothing was uploaded. Tick it in the kit builder above to mix it with the built-in decks.";
+        cStatusEl.textContent = "Saved on this device only — “" + res.deck.name + "” (" + res.deck.questions.length + (res.deck.questions.length === 1 ? " question" : " questions") + "). Nothing was uploaded. Tick it in the kit builder above to mix it with the built-in decks.";
         editingId = null; pending = []; cNameEl.value = "";
         cSaveBtn.textContent = "Save my custom deck";
         renderPending(); renderCustomList(); renderCustomCheckboxes(); refreshCount();
