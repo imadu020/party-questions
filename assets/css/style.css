@@ -216,6 +216,8 @@ ul.notes li{margin:.45em 0}
 .ad-slot{margin:18px auto;text-align:center}
 .ad-slot:empty{display:none}
 .ad-label{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+/* Mobile overflow guard (11 Dec): third-party ad content (native widget) can inject wider than the viewport (416px at 390) — contain it inside the slot with inner scroll; ad code/keys untouched, desktop unchanged. */
+@media (max-width:760px){.ad-slot{max-width:100%;overflow-x:auto;overflow-y:hidden}.ad-slot iframe,.ad-slot img{max-width:100%}}
 .sisters{max-width:1160px;margin:var(--s4) auto 0;padding:0 var(--s3)}
 .sister-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:var(--s2)}
 .sister-card{display:flex;gap:12px;align-items:center;border:1px solid var(--line);
