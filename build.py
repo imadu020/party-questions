@@ -117,13 +117,14 @@ def head(title, desc, path, ld_extra="", noindex=False):
 {ld_extra}
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header class="site-head">
   <div class="head-in">
     <a class="brand" href="/"><img class="logo-mark" src="/assets/img/logo.svg" alt="" width="38" height="38">Party<span>Questions</span>&nbsp;Hub</a>
     <nav>{''.join(f'<a href="{h}">{t}</a>' for t, h in NAV)}</nav>
   </div>
 </header>
-<main>
+<main id="main" tabindex="-1">
 <div class="ad-slot leader-slot" data-slot="page-top"></div>
 """
 
@@ -345,7 +346,7 @@ def play_extras_html():
   <p class="small">TV mode makes the card huge and fullscreen — read it from across the room. Space or → still advances by hand, and the timer (3–120 seconds) can move the game along on its own. Great for classrooms, team sessions and showing the game to a crowd.</p>
   <h3>Keep score (optional)</h3>
   <p>
-    <input type="text" class="kit-input" data-score-name maxlength="40" placeholder="Player name">
+    <input type="text" class="kit-input" data-score-name aria-label="Player name" maxlength="40" placeholder="Player name">
     <button type="button" class="btn" data-score-add>Add player</button>
   </p>
   <p class="small" data-score-status></p>

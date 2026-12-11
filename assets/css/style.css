@@ -302,3 +302,7 @@ select.kit-input{min-height:48px}
 @media (min-width:641px){.site-head nav a{padding:7px 8px;font-size:.92rem}.head-in{flex-wrap:nowrap}}
 @media (min-width:641px){.brand{white-space:nowrap}.site-head nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.site-head nav::-webkit-scrollbar{display:none}.site-head nav a{white-space:nowrap}}
 @media (min-width:641px) and (max-width:1400px){.brand{font-size:1.05rem}.site-head nav a{padding:7px 6px;font-size:.85rem}}
+
+/* Accessibility (11 Dec audit): skip link */
+.skip-link{position:absolute;left:-9999px;top:0;background:#111;color:#fff;padding:12px 16px;z-index:9999;border-radius:0 0 8px 0;font-weight:600}
+.skip-link:focus{left:0}
