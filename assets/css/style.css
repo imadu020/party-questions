@@ -311,3 +311,14 @@ select.kit-input{min-height:48px}
 
 /* 16 Dec 2026 ads audit: leader hidden+unloaded on phones; wide creatives contained */
 @media (max-width:760px){.ad-slot.leader-slot{display:none}}
+
+/* Design rebuild 16 Dec batch6 — party table: confetti dots over deep pink,
+   question cards tilt like dealt cards on hover. Party pink stays hard. */
+.hero-home{background-image:radial-gradient(circle at 18% 22%,rgba(255,214,10,.5) 4px,transparent 5px),radial-gradient(circle at 78% 16%,rgba(0,229,255,.45) 4px,transparent 5px),radial-gradient(circle at 62% 72%,rgba(255,255,255,.35) 3px,transparent 4px),radial-gradient(circle at 30% 82%,rgba(0,230,118,.4) 4px,transparent 5px),radial-gradient(circle at 90% 58%,rgba(255,214,10,.4) 3px,transparent 4px),linear-gradient(155deg,#C2185B,var(--brand-deep) 68%);background-size:340px 260px,420px 300px,300px 240px,380px 280px,320px 260px,100% 100%}
+.eyebrow,.kicker{letter-spacing:.03em;text-transform:none;font-weight:700}
+.card{transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-3px) rotate(-.6deg);box-shadow:0 16px 30px -18px rgba(110,13,48,.5)}
+.chip{font-weight:700}
+:focus-visible{outline:3px solid #FFD60A;outline-offset:2px}
+::selection{background:#FFD60A;color:#2B1220}
+@media (prefers-reduced-motion:reduce){.card{transition:none}.card:hover{transform:none}}
