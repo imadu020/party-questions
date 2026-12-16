@@ -8,6 +8,7 @@ audit in tests/audit.py: kids / family / friends / work decks only — no
 adult, dating, romance or drinking content anywhere. That is the brand.
 """
 import json, os
+import re
 from data_decks import DECKS, BY_SLUG, deck_total, TOTAL_CARDS
 
 BASE = "https://party-questions.pages.dev"
@@ -125,7 +126,6 @@ def head(title, desc, path, ld_extra="", noindex=False):
   </div>
 </header>
 <main id="main" tabindex="-1">
-<div class="ad-slot leader-slot" data-slot="page-top"></div>
 """
 
 
@@ -267,7 +267,33 @@ def breadcrumb_html(crumbs):
             + ' <span aria-hidden="true">›</span> '.join(parts) + '</nav>\n')
 
 
+# 16 Dec 2026 ads audit: the 728x90 leader sits BELOW the hero, never
+# above it (fleet pattern). head() no longer emits it; page() inserts
+# it after the hero section, or at the top of the body on hero-less
+# pages. The loader viewport-gates it on phones.
+LEADER_SLOT = '<div class="ad-slot leader-slot" data-slot="page-top"></div>\n'
+
+
+def _leader_below_hero(body):
+    i = body.find('class="hero')
+    if i == -1:
+        i = body.find("hero-band")
+    if i == -1:
+        return LEADER_SLOT + body
+    start = body.rfind("<section", 0, i)
+    if start == -1:
+        return LEADER_SLOT + body
+    depth = 0
+    for m in re.finditer(r"</?section\b[^>]*>", body[start:]):
+        depth += -1 if m.group(0).startswith("</") else 1
+        if depth == 0:
+            end = start + m.end()
+            return body[:end] + "\n" + LEADER_SLOT + body[end:]
+    return LEADER_SLOT + body
+
+
 def page(title, desc, path, body, ld_extra="", scripts="", crumbs=None):
+    body = _leader_below_hero(body)
     if path != "/":
         if crumbs is None:
             crumbs = [("Party Questions Hub", "/"),
