@@ -241,7 +241,7 @@ def foot(extra_scripts=""):
   <div class="site-foot-in">
   <p><strong>Party Questions Hub</strong> — {TOTAL_CARDS} clean question cards in {N_DECKS} decks. Every deck is age-labelled and checked clean: no adult, dating or drinking content, anywhere, ever.</p>
   <p class="foot-note">All questions and dares were written for this site and checked {CHECKED}. Dares are safe, in-the-room actions — and the Pass button always wins: nobody has to play a card they are not comfortable with.</p>
-  <p class="small"><a href="/printable-party-question-cards/">Printable party question cards</a> · <a href="/how-to-play-party-question-games/">How to play party question games</a> · <a href="/about/">About &amp; our clean promise</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a></p>
+  <p class="small"><a href="/printable-party-question-cards/">Printable party question cards</a> · <a href="/how-to-play-party-question-games/">How to play party question games</a> · <a href="/party-questions-by-occasion/">Questions by occasion</a> · <a href="/about/">About &amp; our clean promise</a> · <a href="/privacy/">Privacy</a> · <a href="/#all-our-websites">All our websites</a></p>
   </div>
 </footer>
 <script src="/assets/js/ads.js" defer></script>
@@ -665,6 +665,9 @@ def home_page():
   <div class="steps">
     <div class="step"><strong><a href="/printable-party-question-cards/">Printable party question cards</a></strong>Every one of the {N_DECKS} decks as a free cut-out sheet — all {TOTAL_CARDS} cards, with the age label on the sheet. Print a set for the classroom drawer, the office party or family game night.</div>
     <div class="step"><strong><a href="/how-to-play-party-question-games/">How to play party question games</a></strong>Simple rules for Would You Rather, Truth or Dare, icebreaker questions and Never Have I Ever — player counts, the pass rule, and which deck fits which crowd.</div>
+    <div class="step"><strong><a href="/party-questions-by-occasion/">Party questions by occasion</a></strong>Game night, classroom, office, road trip or birthday — the picker matches the deck to your crowd, player count and time.</div>
+    <div class="step"><strong><a href="/icebreaker-questions-for-work-meetings/">5-minute meeting icebreakers</a></strong>Team size in, honest format out: go-around, chat waterfall or pairs, with work-safe questions.</div>
+    <div class="step"><strong><a href="/printable-classroom-question-cards/">Printable classroom question cards</a></strong>For teachers: morning meeting, brain break and writing-prompt plans with clean Ages 6+ decks.</div>
   </div>
 </section>
 <section class="band">
@@ -919,6 +922,305 @@ def howto_page():
                         ("How to Play Party Question Games", "/how-to-play-party-question-games/")])
 
 
+# ------------------------------------------------------------ occasion / meeting / classroom
+# 20 Dec 2026 fleet-push slot #51: the occasion guide was a hand-added orphan
+# (in the sitemap, but not in this generator — a rebuild would have dropped it
+# from the sitemap and the homepage). It is generated here now, with a picker
+# tool, plus the two mined-question pages competitors segment by: the
+# 5-minute work-meeting opener and the teacher classroom-printable landing.
+OCCASION_FAQS = [
+    ("What questions work for a family game night?",
+     "Clean Would You Rather (Family) and Truth or Dare (Family) decks are built for mixed ages — every card is age-labelled and checked clean, with no alcohol or dating content. Print the cards or deal them from one phone."),
+    ("What icebreaker questions are safe for work?",
+     "The Work decks (Would You Rather — Work, Truth or Dare — Work, Icebreakers) keep every question meeting-safe: preferences, light hypotheticals and team trivia, nothing personal. A 5-minute opener needs about 5-8 cards; the meeting planner page works out the format for your team size."),
+    ("Can I print party question cards for a classroom?",
+     "Yes — the printable cards page prints all 700 clean cards. For a classroom, print the Kids decks (Ages 6+) and the icebreakers; every deck shows its age label before you print. The classroom page plans how many cards a session needs."),
+    ("How many cards do we need for 30 minutes?",
+     "At a relaxed pace of about a minute a card — read it, everyone chooses, a few reasons — 30 minutes uses roughly 25-30 cards. The picker above adjusts the estimate for your occasion, because a classroom vote-and-reason round runs slower than an office opener."),
+]
+MEETING_FAQS = [
+    ("How long should a meeting icebreaker take?",
+     "About five minutes in a regular meeting: one question, everyone answers once, then move on. The planner above shows whether a go-around fits your team in that time, or whether a one-word round or an all-at-once chat answer is the honest format."),
+    ("What icebreaker questions are safe for work?",
+     "Questions about preferences, light hypotheticals and small wins — nothing about money, health, family situations or appearance. Our Icebreaker and Work decks are written to that line and labelled work-safe, and the pass rule still applies: anyone can pass, no questions asked."),
+    ("How do you run an icebreaker on a remote call?",
+     "Use the chat waterfall: everyone types their answer but nobody presses enter until you say go, then all answers land at once. It hears from the whole team in about a minute, however big the call is. Put the question on screen with TV mode on a deck page."),
+    ("What if the team is too big for a go-around?",
+     "Split into pairs or small groups for two minutes, then hear one highlight from each group. Twelve people answering one by one at 30 seconds each already takes six minutes — the planner does this maths before the meeting, not during it."),
+]
+CLASSROOM_FAQS = [
+    ("Are these classroom question cards really clean?",
+     "Yes. Every card was written in-house for a labelled audience and the full bank passes a banned-content check (alcohol, dating, romance, gambling, risky dares) before publishing. The Kids decks are labelled Ages 6+, and every card is listed openly on its deck page so you can read the whole set first."),
+    ("How many cards does a morning meeting need?",
+     "One. Read a single Would You Rather card, let children move to the side of the room that matches their choice, then hear one reason from each side. The planner above works out card counts for brain breaks, group work and writing prompts too."),
+    ("Can I use the cards as a writing prompt?",
+     "Yes — pick one card, and children write which option they chose and why, using a because sentence. It turns a two-minute game into an opinion-writing starter, and a different card each morning keeps it fresh for a term."),
+    ("Do I have to pay or sign up to print?",
+     "No. Printing is free from your browser, with no account and no watermark on the cards. Print on plain paper for one lesson, or card stock and lamination for a set that lives in the classroom drawer."),
+]
+
+_PLAN_JS = """
+<script>
+function pqCopy(id,btn){var t=document.getElementById(id).innerText;
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(function(){btn.textContent='Copied';});}
+ else{btn.textContent='Select the text above to copy';}}
+</script>
+"""
+
+
+def occasion_page():
+    rows = "".join(
+        f'<div class="step"><strong><a href="/{d["slug"]}/">{esc(d["name"])}</a></strong>'
+        f'{deck_total(d)} cards · {esc(d["ages"])} · {esc(d["players"])}. '
+        f'<a href="/{d["slug"]}/print/">Print it</a></div>' for d in DECKS)
+    body = f"""
+<section class="hero">
+  <p class="kicker">By occasion · game night, classroom, office, road trip</p>
+  <h1>Party Questions by Occasion</h1>
+  <p class="lede">Pick by occasion, not by game. Tell the picker where you are, how many people are playing and how long you have — it matches the clean, age-labelled deck and estimates how many cards the session will use.</p>
+</section>
+<section>
+  <p class="eyebrow">Answer in 10 seconds</p>
+  <h2>Which deck for which occasion?</h2>
+  <p>Family game night: <a href="/would-you-rather-family/">Would You Rather — Family</a>. Classroom: the Kids decks (Ages 6+) plus <a href="/printable-classroom-question-cards/">printable classroom cards</a>. Office: <a href="/icebreaker-questions/">icebreakers</a> and the Work decks — plan the opener on the <a href="/icebreaker-questions-for-work-meetings/">5-minute meeting page</a>. Road trip: <a href="/never-have-i-ever-family/">Never Have I Ever — Family</a>, no props needed. Every card is clean and age-labelled.</p>
+</section>
+<section>
+  <p class="eyebrow">Occasion picker</p>
+  <h2>Find your deck and card count</h2>
+  <p><label>Occasion<br><select id="occ" class="kit-input">
+    <option value="gamenight">Family game night</option>
+    <option value="classroom">Classroom / teachers</option>
+    <option value="office">Office party / team meeting</option>
+    <option value="roadtrip">Road trip / rainy day</option>
+    <option value="birthday">Kids' birthday party</option>
+  </select></label></p>
+  <p><label>Players<br><input id="occ-players" class="kit-input" type="number" min="2" max="200" value="6"></label>
+  <label>Minutes you have<br><input id="occ-mins" class="kit-input" type="number" min="5" max="240" value="30"></label></p>
+  <p><button type="button" class="btn" id="occ-go">Pick my deck</button></p>
+  <div id="occ-out" class="steps" role="status"></div>
+  <p class="small">Card counts are honest estimates from the pace of each occasion (a classroom vote-and-reason round is slower than an office opener), not a promise — a good argument over one card is the game working, not running late.</p>
+</section>
+<section>
+  <p class="eyebrow">The occasions</p>
+  <h2>What works where</h2>
+  <div class="steps">
+    <div class="step"><strong>Family game night</strong>Start with <a href="/would-you-rather-family/">Would You Rather — Family</a>, then <a href="/truth-or-dare-family/">Truth or Dare — Family</a> once everyone is warmed up. Save your mix in <a href="/my-party-kit/">My Party Kit</a> so next Friday starts in one tap.</div>
+    <div class="step"><strong>Classroom and teachers</strong><a href="/would-you-rather-kids/">Would You Rather — Kids</a> and <a href="/truth-or-dare-kids/">Truth or Dare — Kids</a> are labelled Ages 6+. The <a href="/printable-classroom-question-cards/">classroom cards page</a> plans morning meeting, brain break and writing-prompt sessions.</div>
+    <div class="step"><strong>Office party and team meetings</strong><a href="/icebreaker-questions/">Icebreaker questions</a> plus the Work decks keep it meeting-safe. For a 5-minute opener, the <a href="/icebreaker-questions-for-work-meetings/">meeting planner</a> picks the format your team size actually fits.</div>
+    <div class="step"><strong>Road trip and rainy day</strong><a href="/never-have-i-ever-family/">Never Have I Ever — Family</a> needs no props and no scorekeeping beyond ten fingers, which is exactly what a long drive wants. The <a href="/would-you-rather-funny/">funny</a> and <a href="/would-you-rather-hard/">hard</a> decks are there when the group wants a step up.</div>
+    <div class="step"><strong>Kids' birthday party</strong>The Ages 6+ decks, printed as cut-out cards so no screen sits in the middle of the party. Pass always wins, so a shy guest is never put on the spot.</div>
+  </div>
+  <p class="small">Free · No sign-up · Clean, age-labelled cards · Printable</p>
+</section>
+<section>
+  <p class="eyebrow">Every deck at a glance</p>
+  <h2>All {N_DECKS} decks: cards, age label, players</h2>
+  <div class="steps">{rows}</div>
+</section>
+<section>
+  <p class="eyebrow">Good to know</p>
+  <h2>Party questions by occasion — common questions</h2>
+  {faq_html(OCCASION_FAQS)}
+</section>
+"""
+    script = _PLAN_JS + """
+<script>
+var OCC={
+ gamenight:{pace:60,label:'Family game night',decks:[['Would You Rather — Family','/would-you-rather-family/'],['Truth or Dare — Family','/truth-or-dare-family/']]},
+ classroom:{pace:90,label:'Classroom',decks:[['Would You Rather — Kids (Ages 6+)','/would-you-rather-kids/'],['Printable classroom question cards','/printable-classroom-question-cards/']]},
+ office:{pace:40,label:'Office / team meeting',decks:[['Icebreaker Questions','/icebreaker-questions/'],['5-minute meeting icebreaker planner','/icebreaker-questions-for-work-meetings/']]},
+ roadtrip:{pace:60,label:'Road trip / rainy day',decks:[['Never Have I Ever — Family','/never-have-i-ever-family/'],['Would You Rather — Funny','/would-you-rather-funny/']]},
+ birthday:{pace:60,label:"Kids' birthday party",decks:[['Truth or Dare — Kids (Ages 6+)','/truth-or-dare-kids/'],['Would You Rather — Kids (Ages 6+)','/would-you-rather-kids/']]}
+};
+function occPlan(occ,players,mins){var o=OCC[occ]||OCC.gamenight;
+ players=Math.max(2,Math.min(200,players||2));mins=Math.max(5,Math.min(240,mins||30));
+ var cards=Math.max(3,Math.ceil(mins*60/o.pace));
+ return {label:o.label,decks:o.decks,cards:cards,players:players,mins:mins,
+  perPlayer:(cards/players).toFixed(1)};}
+document.getElementById('occ-go').addEventListener('click',function(){
+ var p=occPlan(document.getElementById('occ').value,
+  parseInt(document.getElementById('occ-players').value,10),
+  parseInt(document.getElementById('occ-mins').value,10));
+ var links=p.decks.map(function(d){return '<a href="'+d[1]+'">'+d[0]+'</a>';}).join(' · ');
+ document.getElementById('occ-out').innerHTML=
+  '<div class="step" id="occ-plan"><strong>'+p.label+': start here</strong>'+links+
+  '<br>About '+p.cards+' cards for '+p.mins+' minutes with '+p.players+' players (roughly '+p.perPlayer+' cards per player if you take turns). Pass always wins.</div>'+
+  '<p><button type="button" class="btn ghost" onclick="pqCopy(\\'occ-plan\\',this)">Copy this plan</button> '+
+  '<button type="button" class="btn ghost" onclick="window.print()">Print this page</button></p>';});
+</script>
+"""
+    return page("Party Questions by Occasion — Game Night & Classroom",
+                "Pick clean party questions by occasion: family game night, classroom, office, road trip or birthday. Free picker matches deck, players and time to cards needed.",
+                "/party-questions-by-occasion/", body,
+                faq_ld(OCCASION_FAQS) + app_ld("Party Questions by Occasion Picker", "/party-questions-by-occasion/"),
+                script,
+                crumbs=[("Party Questions Hub", "/"),
+                        ("Party Questions by Occasion", "/party-questions-by-occasion/")])
+
+
+def meeting_page():
+    body = f"""
+<section class="hero">
+  <p class="kicker">Work-safe · 5-minute opener · in person or remote</p>
+  <h1>Icebreaker Questions for Work Meetings</h1>
+  <p class="lede">A good meeting icebreaker takes five minutes, lets everyone speak once, and asks for only a little more openness than the group already has. Tell the planner your team size and time — it picks the format that honestly fits, instead of a go-around that eats the meeting.</p>
+</section>
+<section>
+  <p class="eyebrow">Answer in 10 seconds</p>
+  <h2>The 5-minute rule</h2>
+  <p>One question, not three. Eight people at about 30 seconds each fits five minutes; twelve people needs one-word answers, an all-at-once chat round, or pairs. Use the <a href="/icebreaker-questions/">work-safe icebreaker deck</a> ({deck_total(BY_SLUG["icebreaker-questions"])} cards) or <a href="/would-you-rather-work/">Would You Rather for Work</a>, answer first yourself to set the length, and move on while it is still fun.</p>
+</section>
+<section>
+  <p class="eyebrow">Meeting planner</p>
+  <h2>Plan your opener</h2>
+  <p><label>Team size<br><input id="mt-team" class="kit-input" type="number" min="2" max="500" value="8"></label>
+  <label>Minutes for the opener<br><input id="mt-mins" class="kit-input" type="number" min="1" max="30" value="5"></label></p>
+  <p><label>Setting<br><select id="mt-setting" class="kit-input">
+    <option value="room">In the room</option>
+    <option value="remote">Remote / video call</option>
+    <option value="new">New team, first meeting</option>
+  </select></label></p>
+  <p><button type="button" class="btn" id="mt-go">Plan my icebreaker</button></p>
+  <div id="mt-out" class="steps" role="status"></div>
+</section>
+<section>
+  <p class="eyebrow">Formats compared</p>
+  <h2>Go-around, chat waterfall, or pairs?</h2>
+  <div class="steps">
+    <div class="step"><strong>Go-around (small team)</strong>Everyone answers the same question in turn. Warm and personal, but the clock is real: 12 people x 30 seconds is 6 minutes before anyone has said anything deep.</div>
+    <div class="step"><strong>Chat waterfall (remote or big group)</strong>Everyone types, nobody sends until you say go. The whole team is heard in about a minute, quiet voices included. Our honest limit: it is text, so it warms up a call rather than a room.</div>
+    <div class="step"><strong>Pairs, then highlights (new team)</strong>Two minutes in pairs, then one highlight per pair. People open up more to one person than to twelve — and the total time stays predictable.</div>
+    <div class="step"><strong>One-word round (no time at all)</strong>One word for the week, energy out of ten, coffee or tea. Thirty seconds a person, zero dread, and it still breaks the silence before the agenda.</div>
+  </div>
+  <p>Draw the question from the <a href="/icebreaker-questions/">icebreaker deck</a> on screen — TV mode makes the card fill the display — or print the <a href="/icebreaker-questions/print/">cut-out sheet</a> for the meeting-room table. More occasions are on the <a href="/party-questions-by-occasion/">party questions by occasion</a> page.</p>
+  <p class="small">Free · No sign-up · Work-safe, checked clean · Pass always wins</p>
+</section>
+<section>
+  <p class="eyebrow">Good to know</p>
+  <h2>Meeting icebreakers — common questions</h2>
+  {faq_html(MEETING_FAQS)}
+</section>
+"""
+    script = _PLAN_JS + """
+<script>
+function mtPlan(team,mins,setting){team=Math.max(2,Math.min(500,team||2));
+ mins=Math.max(1,Math.min(30,mins||5));
+ var usable=Math.max(30,mins*60-30),per=Math.floor(usable/team),fmt,cards,why;
+ if(setting==='remote'&&team>10){fmt='Chat waterfall';cards=1;
+  why='Everyone types their answer and sends on your word — the whole team is heard in about a minute.';}
+ else if(per>=30){fmt='One-question go-around';cards=1;
+  why='About '+per+' seconds each after a 30-second intro — enough for a sentence or two per person.';}
+ else if(per>=12){fmt='One-word / one-line round';cards=1;
+  why='Only about '+per+' seconds each in a go-around, so keep answers to a word or a line.';}
+ else{fmt='Pairs, then highlights';cards=Math.ceil(team/2);
+  why='A go-around allows only about '+per+' seconds each. Pairs for two minutes, then one highlight per pair, hears everyone honestly.';}
+ if(setting==='new'&&fmt==='One-question go-around'){fmt='Pairs, then highlights';cards=Math.ceil(team/2);
+  why='A new team opens up more to one person than to the whole room. Two minutes in pairs, then highlights.';}
+ return {fmt:fmt,cards:cards,per:per,why:why,team:team,mins:mins};}
+document.getElementById('mt-go').addEventListener('click',function(){
+ var p=mtPlan(parseInt(document.getElementById('mt-team').value,10),
+  parseInt(document.getElementById('mt-mins').value,10),
+  document.getElementById('mt-setting').value);
+ document.getElementById('mt-out').innerHTML=
+  '<div class="step" id="mt-plan"><strong>'+p.fmt+' — '+p.team+' people, '+p.mins+' minutes</strong>'+p.why+
+  '<br>Cards to draw: '+p.cards+' main question'+(p.cards>1?'s (one per pair)':'')+', plus 2 spares. '+
+  'Draw from the <a href="/icebreaker-questions/">icebreaker deck</a> or <a href="/would-you-rather-work/">Would You Rather for Work</a>. Answer first, keep it short, pass always wins.</div>'+
+  '<p><button type="button" class="btn ghost" onclick="pqCopy(\\'mt-plan\\',this)">Copy this plan</button> '+
+  '<button type="button" class="btn ghost" onclick="window.print()">Print this page</button></p>';});
+</script>
+"""
+    return page("Icebreaker Questions for Work Meetings (5-Minute Plan)",
+                "Plan a 5-minute meeting icebreaker that fits your team: enter team size and minutes for the right format, seconds per person and work-safe question decks.",
+                "/icebreaker-questions-for-work-meetings/", body,
+                faq_ld(MEETING_FAQS) + app_ld("5-Minute Meeting Icebreaker Planner", "/icebreaker-questions-for-work-meetings/"),
+                script,
+                crumbs=[("Party Questions Hub", "/"),
+                        ("Icebreaker Questions for Work Meetings", "/icebreaker-questions-for-work-meetings/")])
+
+
+def classroom_page():
+    body = f"""
+<section class="hero">
+  <p class="kicker">For teachers · Ages 6+ · free to print</p>
+  <h1>Printable Classroom Question Cards</h1>
+  <p class="lede">Clean, age-labelled question cards for the classroom drawer: morning meeting, brain breaks, group work and opinion-writing prompts. Every card is listed openly before you print it — check the whole deck first, then print free with no sign-up and no watermark.</p>
+</section>
+<section>
+  <p class="eyebrow">Answer in 10 seconds</p>
+  <h2>What to print</h2>
+  <p>Younger classes: <a href="/would-you-rather-kids/print/">Would You Rather for Kids</a> ({deck_total(BY_SLUG["would-you-rather-kids"])} cards, Ages 6+) and <a href="/truth-or-dare-kids/print/">Truth or Dare for Kids</a> ({deck_total(BY_SLUG["truth-or-dare-kids"])} cards). Older classes add the <a href="/would-you-rather-hard/print/">hard choices</a> and <a href="/icebreaker-questions/print/">icebreakers</a>. One card runs a morning meeting; the planner below sizes the rest.</p>
+</section>
+<section>
+  <p class="eyebrow">Classroom planner</p>
+  <h2>How many cards does your session need?</h2>
+  <p><label>Age group<br><select id="cl-age" class="kit-input">
+    <option value="young">Ages 6-8</option>
+    <option value="older">Ages 9-12</option>
+    <option value="mixed">Mixed ages</option>
+  </select></label>
+  <label>Use<br><select id="cl-use" class="kit-input">
+    <option value="morning">Morning meeting</option>
+    <option value="brain">Brain break</option>
+    <option value="groups">Group work / pairs</option>
+    <option value="writing">Writing prompt</option>
+  </select></label></p>
+  <p><label>Students<br><input id="cl-students" class="kit-input" type="number" min="2" max="60" value="28"></label>
+  <label>Minutes<br><input id="cl-mins" class="kit-input" type="number" min="2" max="60" value="10"></label></p>
+  <p><button type="button" class="btn" id="cl-go">Plan my session</button></p>
+  <div id="cl-out" class="steps" role="status"></div>
+</section>
+<section>
+  <p class="eyebrow">Ways teachers use them</p>
+  <h2>Four classroom routines</h2>
+  <div class="steps">
+    <div class="step"><strong>Morning meeting vote</strong>Read one card; children stand on the side of the room that matches their choice, then one reason from each side. Five minutes, every voice heard.</div>
+    <div class="step"><strong>Brain break</strong>Two or three quick cards between lessons. No winner, no score — just movement, laughter and a reset before the next task.</div>
+    <div class="step"><strong>Opinion writing prompt</strong>One card, one choice, three sentences: I would rather..., because..., for example.... A new card each morning is a term of writing starters.</div>
+    <div class="step"><strong>Early finishers and wet play</strong>A printed set in the drawer runs itself in pairs or small groups, and the pass rule keeps it kind without a referee.</div>
+  </div>
+  <p>All {TOTAL_CARDS} cards print from the <a href="/printable-party-question-cards/">printable party question cards</a> page; other settings are covered on <a href="/party-questions-by-occasion/">party questions by occasion</a>.</p>
+  <p class="small">Free · No sign-up · Clean, age-labelled cards · No watermark</p>
+</section>
+<section>
+  <p class="eyebrow">Good to know</p>
+  <h2>Classroom question cards — common questions</h2>
+  {faq_html(CLASSROOM_FAQS)}
+</section>
+"""
+    script = _PLAN_JS + """
+<script>
+var CL_DECKS={young:[['Would You Rather for Kids — print','/would-you-rather-kids/print/'],['Truth or Dare for Kids — print','/truth-or-dare-kids/print/']],
+ older:[['Hard Would You Rather — print','/would-you-rather-hard/print/'],['Icebreaker Questions — print','/icebreaker-questions/print/']],
+ mixed:[['Would You Rather for Kids — print','/would-you-rather-kids/print/'],['Would You Rather for Families — print','/would-you-rather-family/print/']]};
+function clPlan(age,use,students,mins){students=Math.max(2,Math.min(60,students||2));
+ mins=Math.max(2,Math.min(60,mins||10));var cards,how;
+ if(use==='morning'){cards=1;how='One card for the whole class: vote by moving to a side, then one reason from each side.';}
+ else if(use==='brain'){cards=Math.max(2,Math.ceil(mins/2));how='About one quick card every two minutes, no scorekeeping.';}
+ else if(use==='groups'){var g=Math.ceil(students/4);cards=g*Math.max(2,Math.ceil(mins/5));
+  how=g+' groups of about four, each working through its own small stack.';}
+ else{cards=1;how='One card as the prompt; every student writes their choice and a because sentence.';}
+ return {cards:cards,how:how,decks:CL_DECKS[age]||CL_DECKS.young,students:students,mins:mins};}
+document.getElementById('cl-go').addEventListener('click',function(){
+ var p=clPlan(document.getElementById('cl-age').value,document.getElementById('cl-use').value,
+  parseInt(document.getElementById('cl-students').value,10),
+  parseInt(document.getElementById('cl-mins').value,10));
+ var links=p.decks.map(function(d){return '<a href="'+d[1]+'">'+d[0]+'</a>';}).join(' · ');
+ document.getElementById('cl-out').innerHTML=
+  '<div class="step" id="cl-plan"><strong>Print plan: '+p.cards+' card'+(p.cards>1?'s':'')+' for '+p.students+' students, '+p.mins+' minutes</strong>'+p.how+
+  '<br>Print from: '+links+'. One printed set covers this session; laminate it for weekly reuse. Pass always wins.</div>'+
+  '<p><button type="button" class="btn ghost" onclick="pqCopy(\\'cl-plan\\',this)">Copy this plan</button> '+
+  '<button type="button" class="btn ghost" onclick="window.print()">Print this page</button></p>';});
+</script>
+"""
+    return page("Printable Classroom Question Cards — Free for Teachers",
+                "Printable classroom question cards for teachers: clean, age-labelled Would You Rather and Truth or Dare decks for morning meeting, brain breaks and writing.",
+                "/printable-classroom-question-cards/", body,
+                faq_ld(CLASSROOM_FAQS) + app_ld("Classroom Question Cards Planner", "/printable-classroom-question-cards/"),
+                script,
+                crumbs=[("Party Questions Hub", "/"),
+                        ("Printable Classroom Question Cards", "/printable-classroom-question-cards/")])
+
+
 def about_page():
     body = f"""
 <section class="hero"><h1>About <span>Party Questions Hub</span></h1></section>
@@ -983,6 +1285,9 @@ for _d in DECKS:
     PAGES[f'{_d["slug"]}/print/index.html'] = print_page(_d)
 PAGES["printable-party-question-cards/index.html"] = printable_page()
 PAGES["how-to-play-party-question-games/index.html"] = howto_page()
+PAGES["party-questions-by-occasion/index.html"] = occasion_page()
+PAGES["icebreaker-questions-for-work-meetings/index.html"] = meeting_page()
+PAGES["printable-classroom-question-cards/index.html"] = classroom_page()
 PAGES["about/index.html"] = about_page()
 PAGES["privacy/index.html"] = privacy_page()
 PAGES["404.html"] = not_found()
@@ -1020,7 +1325,7 @@ def build():
         assert 140 <= len(_d) <= 160, (_rel, len(_d), _d)
     urls = [BASE + ("/" if rel == "index.html" else "/" + rel.replace("index.html", "")) for rel in PAGES if rel != "404.html"]
     sm = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    sm += [f"<url><loc>{u}</loc><lastmod>2026-12-11</lastmod></url>" for u in sorted(urls)]
+    sm += [f"<url><loc>{u}</loc><lastmod>2026-12-20</lastmod></url>" for u in sorted(urls)]
     sm.append("</urlset>")
     with open(os.path.join(ROOT, "sitemap.xml"), "w", encoding="utf-8") as f:
         f.write("\n".join(sm) + "\n")

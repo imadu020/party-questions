@@ -77,3 +77,9 @@ adult-skewed listicles today.
 - Assets: `python3 tools/gen_assets.py` regenerates og.png + favicons (PIL).
 
 Launch-chain steps still owed: see `CHAIN_OWED.md`.
+
+## Live guides (20 Dec 2026)
+
+- [Party questions by occasion](https://party-questions.pages.dev/party-questions-by-occasion/) — picker for game night, classroom, office, road trip and birthday.
+- [Icebreaker questions for work meetings](https://party-questions.pages.dev/icebreaker-questions-for-work-meetings/) — 5-minute opener planner by team size.
+- [Printable classroom question cards](https://party-questions.pages.dev/printable-classroom-question-cards/) — teacher planner for morning meeting, brain breaks and writing prompts.
